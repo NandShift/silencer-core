@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+ Copyright (c) 2026 NandShift. All Rights Reserved.
+ 
+  This file is part of Silencer Core.
+  This source code is made available for personal security auditing purposes only.
+  It may not be copied, modified, compiled, redistributed, or used to create 
+  derivative works without explicit written permission.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<StackPane fx:id="mainStackPane"
+           stylesheets="@../css/global.css, @../css/Settings.css"
+           xmlns="http://javafx.com/javafx/25"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.nandshift.silencercore.ui.SettingsController"
+           prefWidth="700" prefHeight="750"
+           minWidth="700" minHeight="450">
+    
+    <VBox fx:id="rootPane">
+        
+        <HBox fx:id="titleBar" onMousePressed="#handleMousePressed" onMouseDragged="#handleMouseDragged" styleClass="title-bar">
+            <ImageView styleClass="app-icon">
+                <HBox.margin>
+                    <Insets top="0" right="10" bottom="0" left="10"/>
+                </HBox.margin>
+                <image>
+                    <Image url="@../icons/SilencerCore24x24.png" />
+                </image>
+            </ImageView>
+            <Label fx:id="appTitleLabel" text="" styleClass="app-title" />
+            
+            <Region HBox.hgrow="ALWAYS" />
+            <Button onAction="#handleMinimizeWindow" styleClass="minimize-button" maxHeight="Infinity">
+                <graphic>
+                    <FontIcon iconLiteral="fltfmz-minimize-24" styleClass="minimize-button-fonticon" />
+                </graphic>
+            </Button>
+            <Button onAction="#handleCloseWindow" styleClass="close-button" maxHeight="Infinity">
+                <graphic>
+                    <FontIcon iconLiteral="fltral-dismiss-24" styleClass="close-button-fonticon" />
+                </graphic>
+            </Button>
+        </HBox>
+
+        <HBox fx:id="adminWarningBanner" styleClass="admin-warning-banner">
+            <FontIcon iconLiteral="fltrmz-warning-24" styleClass="warning-fonticon" />
+            <Label text="%maindashboard.adminwarningbanner.text" />
+        </HBox> 
+
+        <TabPane fx:id="settingsTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+            <tabs>
+                <Tab text="%settings.tab.general.text">
+                    <ScrollPane fx:id="generalSettingsScrollPane" fitToWidth="true" style="-fx-background-color: transparent;">
+                        <VBox spacing="5">
+                            <padding>
+                                <Insets top="20" right="20" bottom="20" left="20"/>
+                            </padding>
+
+                            <Label text="%settings.section.general.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <GridPane hgap="15" vgap="10">
+                                <columnConstraints>
+                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints hgrow="ALWAYS" />
+                                </columnConstraints>
+                                
+                                <HBox GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5" >
+                                    <Label text="%settings.general.theme.label.text"/>
+                                    <FontIcon fx:id="themeLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <ComboBox fx:id="themeComboBox" prefWidth="200" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+
+                                <Label text="%settings.general.language.label.text" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                                <ComboBox fx:id="languageComboBox" prefWidth="200" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+
+                                <Label text="%settings.general.autostart.label.text" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                                <CheckBox fx:id="autoStartToggle" styleClass="toggle-switch" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+
+                                <Label text="%settings.general.dashboardrefreshinterval.label.text" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                                    <Slider fx:id="dashboardRefreshSlider" showTickMarks="true" prefWidth="200" />
+                                    <Label fx:id="dashboardRefreshValueLabel" style="-fx-font-family: monospace;" />
+                                </HBox>
+
+                                <VBox GridPane.rowIndex="4" GridPane.columnIndex="0" spacing="2">
+                                    <HBox style="-fx-alignment: center-left;" spacing="5">
+                                        <Label text="%settings.general.globalhotkey.label.text" />
+                                        <FontIcon fx:id="globalHotkeyLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                    </HBox>
+                                    <Label text="%settings.general.globalhotkey.note.text" style="-fx-font-size: 11px; -fx-text-fill: -color-fg-muted;" wrapText="true" minHeight="-Infinity"/>
+                                </VBox>
+                                <TextField fx:id="globalHotkeyField" promptText="%settings.general.globalhotkey.textfield.prompttext" prefWidth="200" maxWidth="200" GridPane.rowIndex="4" GridPane.columnIndex="1" GridPane.valignment="TOP" />
+                            </GridPane>
+
+                            <Separator />
+
+                            <Label text="%settings.section.automation.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <GridPane hgap="15" vgap="10">
+                                <columnConstraints>
+                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints hgrow="ALWAYS" />
+                                </columnConstraints>
+
+                                <HBox GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.automation.freezeontarget.label.text"/>
+                                    <FontIcon fx:id="autoFreezeLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <CheckBox fx:id="autoFreezeToggle" styleClass="toggle-switch" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                            </GridPane>
+
+                            <Separator />
+
+                            <Label text="%settings.section.ramreclaim.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <GridPane hgap="15" vgap="10">
+                                <columnConstraints>
+                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints hgrow="ALWAYS" />
+                                </columnConstraints>
+
+                                <HBox GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.ramreclaim.instantramdrop.label.text" minWidth="-Infinity" />
+                                    <FontIcon fx:id="autoRamDropLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <CheckBox fx:id="autoRamDropToggle" styleClass="toggle-switch" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                            </GridPane>
+
+                            <Separator />
+                            
+                            <Label text="%settings.section.panicresume.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                             <GridPane hgap="15" vgap="10">
+                                <columnConstraints>
+                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints hgrow="ALWAYS" />
+                                </columnConstraints>
+                                <HBox GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.panicresume.incltarget.label.text" minWidth="-Infinity" />
+                                    <FontIcon fx:id="panicResumeInclTargetLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <CheckBox GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="panicResumeInclTargetToggle" styleClass="toggle-switch" />   
+                                <HBox GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.panicresume.incltelemetry.label.text" minWidth="-Infinity" />
+                                    <FontIcon fx:id="panicResumeInclTelemetryLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <CheckBox GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="panicResumeInclTelemetryToggle" styleClass="toggle-switch" />
+                            </GridPane>
+
+                            <Separator />
+
+                            <Label text="%settings.section.uninstallation.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <GridPane hgap="15" vgap="10">
+                                <columnConstraints>
+                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints hgrow="ALWAYS" />
+                                </columnConstraints>
+                                <Label text="%settings.uninstallation.keepconfig.label.text" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                                <CheckBox fx:id="keepConfigOnUninstallToggle" styleClass="toggle-switch" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                            </GridPane>
+
+                        </VBox>
+                    </ScrollPane>
+                </Tab>
+                
+                <Tab text="%settings.tab.safelist.text">
+                    <VBox spacing="15">
+                        <padding>
+                            <Insets top="20" right="20" bottom="20" left="20"/>
+                        </padding>
+
+                        <VBox spacing="5">
+                            <Label text="%settings.safelist.head.text" style="-fx-font-weight: bold; -fx-font-size: 14px;" />
+                            <Label text="%settings.safelist.annotation.text" style="-fx-text-fill: -color-fg-muted;" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+                        
+                        <ListView fx:id="safeListView" VBox.vgrow="ALWAYS" />
+                        <Button text="%settings.safelist.addprocessbtn.text" onAction="#handleAddSafeProcess" maxWidth="Infinity" minWidth="-Infinity">
+                            <graphic>
+                                <FontIcon iconLiteral="fltfal-add-24" styleClass="add-fonticon" />
+                            </graphic>
+                        </Button>
+                    </VBox>
+                </Tab>
+
+                <Tab text="%settings.tab.targetlist.text">
+                    <VBox spacing="15">
+                        <padding>
+                            <Insets top="20" right="20" bottom="20" left="20"/>
+                        </padding>
+
+                        <VBox spacing="5">
+                            <Label text="%settings.targetlist.head.text" style="-fx-font-weight: bold; -fx-font-size: 14px;" />
+                            <Label text="%settings.targetlist.annotation.text" style="-fx-text-fill: -color-fg-muted;" wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+                        
+                        <ListView fx:id="targetListView" VBox.vgrow="ALWAYS" />
+                        <Button text="%settings.targetlist.addprocessbtn.text" onAction="#handleAddTargetProcess" maxWidth="Infinity" minWidth="-Infinity" >
+                            <graphic>
+                                <FontIcon iconLiteral="fltfal-add-24" styleClass="add-fonticon" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="addTelemetryProcessBtn" text="%settings.targetlist.addtelemetrybtn.text" maxWidth="Infinity" styleClass="button-outlined" minWidth="-Infinity" >
+                            <graphic>
+                                <FontIcon fx:id="addTelemetryProcessLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                            </graphic>
+                        </Button>
+                    </VBox>
+                </Tab>
+
+                <Tab text="%settings.tab.proxy.title" closable="false">
+                    <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+                        <VBox spacing="5">
+                            <padding>
+                                <Insets top="20" right="20" bottom="20" left="20"/>
+                            </padding>
+ 
+                            <Label text="%settings.section.proxy.text" style="-fx-padding: 0 0 10 0; -fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label text="%settings.proxy.enable.text" />
+                                <CheckBox fx:id="enableProxyToggle" styleClass="toggle-switch" />
+                            </HBox>
+                            
+                            <VBox fx:id="proxyDetailsBox" spacing="15" style="-fx-padding: 10 0 0 0;">
+                                <HBox alignment="CENTER_LEFT" spacing="15">
+                                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                        <Label text="%settings.proxy.host.text" />
+                                        <TextField fx:id="proxyHostField" promptText="e.g., 127.0.0.1 or proxy.example.com" />
+                                    </VBox>
+                                    <VBox spacing="5" prefWidth="120">
+                                        <Label text="%settings.proxy.port.text" />
+                                        <TextField fx:id="proxyPortField" promptText="8080" />
+                                    </VBox>
+                                </HBox>
+                                
+                                <HBox alignment="CENTER_LEFT" spacing="15">
+                                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                        <Label text="%settings.proxy.username.text" />
+                                        <TextField fx:id="proxyUserField" promptText="%settings.proxy.optional.text" />
+                                    </VBox>
+                                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                        <Label text="%settings.proxy.password.text" />
+                                        <PasswordField fx:id="proxyPasswordField" promptText="%settings.proxy.optional.text" />
+                                    </VBox>
+                                </HBox>
+                            </VBox>
+                        </VBox>
+                    </ScrollPane>
+                </Tab> 
+
+                <Tab text="%settings.tab.licensepro.text">
+                    <VBox alignment="CENTER" spacing="20">
+                        <padding>
+                            <Insets top="40" right="40" bottom="40" left="40"/>
+                        </padding>
+                        <FontIcon iconLiteral="fltfmz-premium-24" iconSize="64" styleClass="premium-fonticon" />
+                        
+                        <Label text="%settings.licensepro.head.text" style="-fx-font-size: 24px; -fx-font-weight: bold;" />
+                        <Label text="%settings.licensepro.annotation.text" textAlignment="CENTER" wrapText="true" minHeight="-Infinity" style="-fx-font-size: 16px; -fx-padding: 0 0 10 0;" />
+                        
+                        <VBox spacing="10" alignment="CENTER_LEFT" maxWidth="400" style="-fx-background-color: -color-bg-subtle; -fx-padding: 20; -fx-background-radius: 8;">
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <FontIcon iconLiteral="fltral-checkmark-circle-24" styleClass="checkmark-circle-fonticon" />
+                                <Label text="%settings.licensepro.feature.automation.text" />
+                            </HBox>
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <FontIcon iconLiteral="fltral-checkmark-circle-24" styleClass="checkmark-circle-fonticon" />
+                                <Label text="%settings.licensepro.feature.ram.text" />
+                            </HBox>
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <FontIcon iconLiteral="fltral-checkmark-circle-24" styleClass="checkmark-circle-fonticon" />
+                                <Label text="%settings.licensepro.feature.hotkeys.text" />
+                            </HBox>
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <FontIcon iconLiteral="fltral-checkmark-circle-24" styleClass="checkmark-circle-fonticon" />
+                                <Label text="%settings.licensepro.feature.autogamemode.text" />
+                            </HBox>
+                        </VBox>
+                        <Button text="%settings.licensepro.upgradebtn.text" onAction="#handleUpgradeClick" styleClass="accent" prefWidth="250" minWidth="-Infinity">
+                            <VBox.margin>
+                                <Insets top="10" right="0" bottom="0" left="0"/>
+                            </VBox.margin>
+                        </Button>
+                        
+                        <Label text="%settings.licensepro.alreadypurchased.text" style="-fx-text-fill: -color-fg-muted; -fx-font-size: 13px;" wrapText="true" minHeight="-Infinity"/> 
+                    </VBox>
+                </Tab>
+            </tabs>
+        </TabPane>
+
+        <HBox alignment="CENTER_RIGHT" spacing="10" style="-fx-padding: 15px 20px; -fx-background-color: -color-bg-subtle; -fx-border-color: -color-border-default; -fx-border-width: 1 0 0 0;">
+            <Label fx:id="statusMessageLabel" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="openLogsBtn" text="%settings.bottombar.openlogsbtn.text" onAction="#handleOpenLogs" styleClass="button-outlined" minWidth="-Infinity"/>
+            <Button text="%settings.bottombar.cancelbtn.text" onAction="#handleCloseWindow" styleClass="button-outlined" minWidth="-Infinity"/>
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+                <FontIcon fx:id="syncIcon" iconLiteral="fltral-arrow-sync-24" styleClass="sync-fonticon" visible="false" managed="false"/>
+                <Button fx:id="saveBtn" text="%settings.bottombar.savebtn.text" onAction="#handleSave" styleClass="accent" minWidth="-Infinity"/>
+            </HBox>
+        </HBox>
+    </VBox>
+
+    <StackPane fx:id="upsellOverlay" style="-fx-background-color: rgba(0,0,0,0.75);" visible="false">
+        <VBox alignment="CENTER" spacing="15" maxWidth="450" maxHeight="280"
+            style="-fx-background-color: -color-bg-default; -fx-background-radius: 8px;
+             -fx-padding: 30px; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 20, 0, 0, 10);">
+            
+            <FontIcon iconLiteral="fltfmz-shield-keyhole-24" styleClass="upsell-overlay-fonticon" />
+            
+            <Label text="%settings.upselloverlay.head.text" style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+            <Label text="%settings.upselloverlay.annotation.text" wrapText="true" minHeight="-Infinity" textAlignment="CENTER" />
+            
+            <HBox alignment="CENTER" spacing="15" style="-fx-padding: 15px 0 0 0;">
+                <Button text="%settings.upselloverlay.closebtn.text"
+                    onAction="#hideUpsellOverlay" styleClass="button-outlined" minWidth="-Infinity"/>
+                <Button text="%settings.upselloverlay.enterkeybtn.text"
+                    onAction="#goToLicenseTab" styleClass="accent" minWidth="-Infinity"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+
+</StackPane>

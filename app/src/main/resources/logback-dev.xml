@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+ Copyright (c) 2026 NandShift. All Rights Reserved.
+ 
+  This file is part of Silencer Core.
+  This source code is made available for personal security auditing purposes only.
+  It may not be copied, modified, compiled, redistributed, or used to create 
+  derivative works without explicit written permission.
+-->
+
+<configuration>
+    <property name="LOG_DIR" value="${LOCALAPPDATA}/NandShift/SilencerCore/devlogs" />
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/silencercore.log</file>
+        
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/archive/silencercore-%d{yyyy-MM-dd}.%i.log.zip</fileNamePattern>
+            
+            <maxFileSize>10MB</maxFileSize>
+            
+            <maxHistory>30</maxHistory>
+            
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="HeapMonitor" level="OFF" />
+
+    <root level="DEBUG">
+        <appender-ref ref="STDOUT" />
+        <appender-ref ref="FILE" />
+    </root>
+</configuration>

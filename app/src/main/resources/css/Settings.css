@@ -1,0 +1,39 @@
+/**
+ * Copyright (c) 2026 NandShift. All Rights Reserved.
+ * 
+ *  This file is part of Silencer Core.
+ *  This source code is made available for personal security auditing purposes only.
+ *  It may not be copied, modified, compiled, redistributed, or used to create 
+ *  derivative works without explicit written permission.
+ */
+
+/**
+ * Settings STYLESHEET 
+ * Scoped strictly to the Settings.fxml 
+ */
+
+#rootPane {
+    -fx-spacing: 0px;
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1;
+}
+
+.premium-fonticon {
+    -fx-icon-size: 64px;
+    -fx-icon-color: -color-accent-emphasis;
+}
+
+.freemium-lock-fonticon {
+    -fx-icon-size: 16px;
+    -fx-icon-color: -color-warning-2;
+}
+
+.add-fonticon {
+    -fx-icon-size: 16px;
+}
+
+.listview-delete-fonticon {
+    -fx-icon-size: 16px;
+    -fx-cursor: hand;
+}

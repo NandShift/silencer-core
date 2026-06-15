@@ -1,0 +1,222 @@
+/**
+ * Copyright (c) 2026 NandShift. All Rights Reserved.
+ * 
+ *  This file is part of Silencer Core.
+ *  This source code is made available for personal security auditing purposes only.
+ *  It may not be copied, modified, compiled, redistributed, or used to create 
+ *  derivative works without explicit written permission.
+ */
+
+/**
+ * MAIN DASHBOARD STYLESHEET 
+ * Scoped strictly to the MainDashboard.fxml 
+ */
+
+#rootPane {
+    -fx-spacing: 0px;
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1;
+}
+
+#mainContentPane {
+    -fx-spacing: 15px;
+}
+
+.app-update-banner {
+    -fx-alignment: center-left;
+    -fx-padding: 8px 10px;
+    -fx-background-color: -color-accent-3;
+    -fx-cursor: hand;
+}
+
+.app-update-banner .label {
+    -fx-text-fill: #333333;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+    -fx-padding: 0px 10px 0px 10px;
+}
+
+/* Add a subtle drop shadow to the action bar area */
+.action-bar {
+    -fx-alignment: center-left;
+    -fx-spacing: 10px;
+    -fx-padding: 10px;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.search-fonticon {
+    -fx-icon-size: 24px;
+}
+
+.search-field {
+    -fx-pref-width: 250px;
+}
+
+.search-field-clear-button {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.search-field-clear-fonticon {
+    -fx-icon-size: 16px;
+}
+
+.telemetry-toggle {
+    -fx-pref-width: 75px;
+}
+
+.instant-ram-drop-button {
+
+}
+
+.instant-ram-drop-button-fonticon {
+    -fx-icon-size:24px;
+}
+
+.freemium-lock-fonticon {
+    -fx-icon-size: 20px;
+    -fx-icon-color: -color-warning-1;
+}
+
+.silence-targets-button {
+
+}
+
+.silence-targets-button-fonticon {
+    -fx-icon-size:24px;
+}
+
+.process-table {
+    -fx-border-color: transparent; /* Let the parent layout handle borders */
+    -fx-padding: 0px 10px 0px 10px;
+}
+
+.process-table .column-header {
+    -fx-font-weight: bold;
+}
+
+.process-table .table-row-cell:selected {
+    -fx-background-color: #cce8ff; 
+    -fx-background-insets: 0;
+}
+
+.process-table .table-cell.column-icon {
+    -fx-alignment: center;
+}
+
+.process-table .table-cell.column-process-name {
+    -fx-alignment: center-left;
+}
+
+.process-table .table-cell.column-rule {
+    -fx-alignment: center;
+}
+
+.process-table .table-cell.column-pid {
+    -fx-alignment: center-left;
+}
+
+.process-table .table-cell.column-cpu {
+    -fx-alignment: center-left;
+}
+
+.process-table .table-cell.column-ram {
+    -fx-alignment: center-left;
+}
+
+.process-table .table-cell.column-status {
+    -fx-alignment: center-left;
+}
+
+.process-table .table-cell.column-freeze {
+    -fx-alignment: center;
+}
+
+.bottom-bar {
+    -fx-alignment: center-left;
+    -fx-padding: 5px 10px;
+    -fx-spacing: 0px;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+}
+
+.bottom-bar .label {
+    -fx-font-weight: normal;
+    -fx-text-fill: -color-fg-default;
+}
+
+.silenced-processes-label {
+    -fx-padding: 0px 10px 0px 5px;
+    -fx-border-color: black;
+    -fx-border-width: 0px 1px 0px 0px;
+    -fx-border-style: solid;
+}
+
+.reclaimed-ram-label {
+    -fx-padding: 0px 0px 0px 10px;
+}
+
+.resume-all-button {
+
+}
+
+.resume-all-button-fonticon {
+    -fx-icon-size: 24px;
+}
+
+.icon-image {
+    -fx-fit-height: 24px;
+    -fx-fit-width: 24px;
+}
+
+.rule-image-icon {
+    -fx-fit-height: 24px;
+    -fx-fit-width: 24px;
+}
+
+.rule-fonticon {
+    -fx-icon-size: 24px;
+}
+
+
+.freeze-toggle {
+    -fx-pref-width: 50px;
+    -fx-pref-height: 25px;
+    -fx-min-width: 50px;
+    -fx-min-height: 25px;
+    -fx-padding: 0 5px;
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: white;
+}
+
+.freeze-toggle:selected {
+    -fx-background-color: -color-danger-emphasis;
+    -fx-text-fill: white;
+}
+
+.locked {
+    -fx-text-fill: -color-danger-emphasis;
+}
+
+.running {
+    -fx-text-fill: -color-success-emphasis;
+}
+
+.frozen {
+    -fx-text-fill: -color-danger-emphasis;
+}
+
+.suspended {
+    -fx-text-fill: -color-danger-emphasis;
+}
+
+.status-message-label {
+    -fx-padding: 0px 10px 0px 15px;
+}
+
+.release-notes-vbox {
+    -fx-background-color: -color-bg-subtle;
+    -fx-padding: 10px;
+}

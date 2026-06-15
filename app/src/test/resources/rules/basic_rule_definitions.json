@@ -1,0 +1,187 @@
+{
+  "version": "2026.04.06.2",
+  "os_struct_sizes": [
+    {
+      "struct_name": "SYSTEM_PROCESS_INFO_FULL",
+      "bytes": 256,
+      "min_build": 10240,
+      "max_build": 999999
+    }
+  ],
+  "vbs_zero_thread_processes": [
+    {
+        "name": "Secure System",
+        "min_build": 10240,
+        "max_build": 999999
+    }
+  ],
+  "registry_blocks": [
+    {
+      "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+      "key": "AllowTelemetry",
+      "block_value": 0,
+      "restore_value": 3,
+      "min_build": 10240,
+      "max_build": 999999
+    }
+  ],
+  "critical_processes": [
+    {
+      "name": "System",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "Secure System",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "Registry",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "smss.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "wininit.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "services.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "lsass.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "LsaIso.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "Memory Compression",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "MsMpEng.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "NisSrv.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "SecurityHealthService.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "audiodg.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "csrss.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "winlogon.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "dwm.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "fontdrvhost.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "explorer.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "sihost.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "ctfmon.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "svchost.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "taskhostw.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "StartMenuExperienceHost.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "SearchHost.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "ShellExperienceHost.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "RuntimeBroker.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    }
+  ],
+  "telemetry_processes": [
+    {
+      "name": "DiagTrack.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "CompatTelRunner.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "ShuSvc.exe",
+      "min_build": 10240,
+      "max_build": 999999
+    },
+    {
+      "name": "wsqmcons.exe",
+      "min_build": 0,
+      "max_build": 999999
+    },
+    {
+      "name": "SearchIndexer.exe",
+      "min_build": 0,
+      "max_build": 999999
+    }
+  ]
+}

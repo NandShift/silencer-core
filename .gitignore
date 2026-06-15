@@ -1,0 +1,39 @@
+# Ignore Gradle project-specific cache directory
+.gradle
+
+# Ignore Gradle build output directory
+build
+
+# Ignore Kotlin plugin data
+.kotlin
+
+# Ignore bin directory
+app/bin
+
+# Ignore class files
+*.class
+
+# Ignore .dll .ilk .pdb in app directory
+app/*.dll
+app/*.ilk
+app/*.pdb
+
+# Ignore *.pdb in src/main/c directory
+app/src/main/c/*.pdb
+
+# Ignore .exe .dll .ilk .pdb in src/test/c directory
+app/src/test/c/*.exe
+app/src/test/c/*.dll
+app/src/test/c/*.ilk
+app/src/test/c/*.pdb
+
+# Ignore .log in app
+app/*.log
+
+# Ignore VSCodeCounter
+.VSCodeCounter
+
+# Ignore Eclipse-specific files
+.classpath
+.project
+.settings/

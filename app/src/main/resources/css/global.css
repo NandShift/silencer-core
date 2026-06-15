@@ -1,0 +1,171 @@
+/**
+ * Copyright (c) 2026 NandShift. All Rights Reserved.
+ * 
+ *  This file is part of Silencer Core.
+ *  This source code is made available for personal security auditing purposes only.
+ *  It may not be copied, modified, compiled, redistributed, or used to create 
+ *  derivative works without explicit written permission.
+ */
+
+/**
+ * GLOBAL STYLESHEET 
+ * Overrides AtlantaFX defaults and defines app-wide utility classes.
+ */
+
+.root {
+    -fx-font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+    -color-border-default: #d1d1d1;
+}
+
+/* Japanese Override */
+.root.lang-ja {
+    /* Yu Gothic UI is the native Windows 10/11 Japanese UI font */
+    -fx-font-family: "Yu Gothic UI", "Meiryo", "Segoe UI", sans-serif;
+}
+
+/* Simplified Chinese Override */
+.root.lang-zh {
+    /* Microsoft YaHei UI is the native Windows 10/11 Chinese UI font */
+    -fx-font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+}
+
+/* Traditional Chinese Override (If you add it later) */
+.root.lang-zh-TW {
+    -fx-font-family: "Microsoft JhengHei UI", "Segoe UI", sans-serif;
+}
+
+.title-bar {
+    -fx-spacing: 0px;
+    -fx-alignment: center left;
+    -fx-background-color: -color-bg-default;
+    -fx-padding: 0;
+    -fx-min-height: 36px;
+    -fx-max-height: 36px;
+}
+
+.app-icon {
+    -fx-fit-height: 24px;
+    -fx-fit-width: 24px;
+    -fx-pick-on-bounds: true;
+    -fx-preserve-ratio: true;
+}
+
+.app-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.title-bar-menu-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0px 17px 0px 17px;
+    -fx-alignment: center;
+}
+
+.title-bar-menu-button:hover {
+    -fx-background-color: -color-neutral-muted;
+}
+
+.title-bar-menu-fonticon {
+    -fx-icon-size: 16px;
+}
+
+.minimize-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0px 17px 0px 17px;
+    -fx-alignment: center;
+}
+
+.minimize-button:hover {
+    -fx-background-color: -color-neutral-muted;
+}
+
+.minimize-button-fonticon {
+    -fx-icon-size: 16px;
+}
+
+.close-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0px 17px 0px 17px;
+    -fx-alignment: center;
+}
+
+.close-button:hover {
+    -fx-background-color: #E81123;
+}
+
+.close-button:hover .close-button-fonticon {
+    -fx-icon-color: white;
+}
+
+.close-button-fonticon {
+    -fx-icon-size: 16px;
+}
+
+.warning-fonticon {
+    -fx-icon-color: -color-danger-emphasis;
+    -fx-icon-size: 24px;
+}
+
+.info-fonticon {
+    -fx-icon-color: -color-accent-0;
+    -fx-icon-size: 24px;
+}
+
+.admin-warning-banner {
+    -fx-alignment: center-left;
+    -fx-background-color: -color-warning-1;
+    -fx-padding: 8px 10px;
+}
+
+.admin-warning-banner .label {
+    -fx-text-fill: #333333;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+    -fx-padding: 0px 10px 0px 10px;
+}
+
+.upsell-overlay-fonticon {
+    -fx-icon-size: 48px;
+    -fx-icon-color: -color-accent-emphasis;
+}
+
+.appupdate-overlay-fonticon {
+    -fx-icon-size: 24px;
+    -fx-icon-color: -color-accent-emphasis;
+}
+
+.checkmark-circle-fonticon {
+    -fx-icon-size: 24px;
+    -fx-icon-color: -color-success-emphasis;
+}
+
+.sync-fonticon {
+    -fx-icon-size: 24px;
+}
+
+.markdown-spacer {
+    -fx-font-size: 4px;
+}
+
+.markdown-h3 {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.markdown-h2 {
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+}
+
+.markdown-h1 {
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+}
+
+.markdown-bullet {
+    -fx-padding: 0 0 0 15px;
+}
+
+.markdown-paragraph-text {
+    -fx-font-size: 12px;
+}

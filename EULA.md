@@ -1,0 +1,54 @@
+# END USER LICENSE AGREEMENT (EULA)
+
+**Product:** Silencer Core
+**Developer:** NandShift
+**Version:** 1.0.0
+**Last Updated:** May 25, 2026
+
+Please read this End User License Agreement ("Agreement") carefully before downloading, installing, or using Silencer Core ("the Software"). By installing or using the Software, you agree to be bound by the terms of this Agreement. If you do not agree to the terms of this Agreement, do not install or use the Software.
+
+### 1. GRANT OF LICENSE & SOURCE-AVAILABLE USAGE
+
+The Software is provided to you free of charge. NandShift grants you a limited, revocable, non-exclusive, and non-transferable license to use the compiled executable of Silencer Core strictly for your personal, non-commercial use.
+
+Because Silencer Core operates on a source-available model for transparency and security auditing, you are granted a limited right to view the underlying source code. However, unless explicitly granted in writing by NandShift, you are strictly prohibited from:
+
+* **Commercial Use:** Using the Software or its source code for commercial purposes, including incorporating it into other software.
+* **Redistribution:** Redistributing, sharing, publishing, or selling the compiled binary or the source code in any form.
+* **Modification:** Modifying, altering, or translating the source code to create derivative works or competing products based on this architecture.
+
+### 2. INTELLECTUAL PROPERTY AND OWNERSHIP
+
+The Software is protected by copyright laws and international intellectual property treaties. NandShift retains all right, title, and interest in and to the Software, including all underlying source code, native components, and proprietary architecture. "NandShift," "Silencer Pro," and "Silencer Core" are trademarks of NandShift. This Agreement does not grant you any rights to use these trademarks, nor does it transfer any ownership rights of the Software to you.
+
+### 3. DATA COLLECTION, PRIVACY & NETWORK USAGE
+
+Silencer Core is designed as a strict privacy utility. While the Software does not collect user data, it is not a strictly offline application due to its requirement for real-time safety definitions.
+
+* **No Telemetry (Zero Outbound Data):** NandShift explicitly guarantees that the Software does not collect, transmit, or monetize your application lists, suspended process histories, system hardware telemetry, or personal file structures.
+* **Structural Updates (Inbound Data):** The Software periodically connects to NandShift servers strictly to download structural definitions (such as OS Core component lists). These updates are required to ensure safe thread suspension as Windows operating systems evolve. 
+* **No Network Authentication:** Unlike the premium tier (Silencer Pro), Silencer Core does not require a network connection for license validation, DRM, or hardware binding.
+
+### 4. ASSUMPTION OF SYSTEM MODIFICATION RISKS
+
+You acknowledge that Silencer Core is a low-level system utility designed to directly interface with the native Windows OS kernel, suspend process threads in memory, and alter local registry policies. NandShift shall not be liable for any system instability, Blue Screens of Death (BSOD), peripheral input stuttering, cloud storage timeouts, or corruption of third-party application states resulting from the intentional suspension or resumption of background processes by the user.
+
+### 5. DISCLAIMER OF CONSEQUENTIAL DAMAGES
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL NANDSHIFT OR ITS AFFILIATES BE LIABLE FOR ANY SPECIAL, INCIDENTAL, PUNITIVE, INDIRECT, OR CONSEQUENTIAL DAMAGES WHATSOEVER. THIS INCLUDES, BUT IS NOT LIMITED TO, DAMAGES FOR LOSS OF PROFITS, LOSS OF DATA OR UNSAVED WORK, BUSINESS INTERRUPTION, COMPUTER FAILURE, OR THIRD-PARTY SOFTWARE MALFUNCTION ARISING OUT OF OR IN ANY WAY RELATED TO THE USE OF OR INABILITY TO USE THE SOFTWARE.
+
+### 6. MAXIMUM FINANCIAL LIABILITY
+
+BECAUSE SILENCER CORE IS PROVIDED FREE OF CHARGE, IN NO EVENT SHALL NANDSHIFT’S TOTAL CUMULATIVE LIABILITY FOR ALL DAMAGES, LOSSES, AND CAUSES OF ACTION (WHETHER IN CONTRACT, TORT, INCLUDING NEGLIGENCE, OR OTHERWISE) EXCEED ZERO DOLLARS ($0.00).
+
+### 7. EULA UPDATE ENFORCEABILITY
+
+NandShift reserves the right to modify or update this Agreement at any time. NandShift will make reasonable efforts to notify users of material changes via the application dashboard or the official website. Regardless of explicit notification, your continued use of the Software after the effective date of any published changes constitutes your binding acceptance of the updated Agreement.
+
+### 8. EXPORT CONTROL REGULATIONS
+
+You acknowledge that the Software is subject to applicable export control laws and regulations. You agree that you will not export, re-export, or transfer the Software, directly or indirectly, to any restricted countries, comprehensively sanctioned regions, or individuals prohibited by the applicable export laws of your jurisdiction, the United States, or the European Union.
+
+### 9. GOVERNING LAW AND EXCLUSIVE JURISDICTION
+
+This Agreement shall be governed by and construed in accordance with the laws of Japan, without regard to its conflict of law principles. Any dispute, controversy, or claim arising out of or relating to this Agreement, including its formation, interpretation, breach, or termination, shall be subject to the exclusive jurisdiction of the Sendai District Court or the Sendai Summary Court in the first instance.

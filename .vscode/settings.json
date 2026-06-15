@@ -1,0 +1,17 @@
+{
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.test.config": {
+        "vmArgs": [
+            "--enable-native-access=ALL-UNNAMED,com.nandshift.silencercore,javafx.graphics",
+             "-javaagent:${workspaceFolder}\\.vscode\\lib\\mockito-core-5.18.0.jar"
+        ],
+        "console": "integratedTerminal"
+    },
+    "terminal.integrated.scrollback": 10000,
+    "css.lint.unknownProperties": "ignore",
+    "css.lint.vendorPrefix": "ignore",
+    "files.encoding": "utf8",
+    "java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable"
+
+}
