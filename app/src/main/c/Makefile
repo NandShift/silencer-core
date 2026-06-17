@@ -30,7 +30,7 @@ all: $(TARGET)
 # Use CFLAGS_DEBUG and add /DEBUG to the linker flags for debug builds
 $(TARGET): $(SRC)
     @if not exist $(OUTDIR) mkdir $(OUTDIR)
-    $(CC) $(CFLAGS) $(SRC) /link $(LIBS) /machine:x64 /OUT:$(DLLOUTDIR)\$(TARGET) /IMPLIB:$(OUTDIR)\$(IMPLIBNAME) 
+    $(CC) $(CFLAGS) $(SRC) /link $(LIBS) /RELEASE /OPT:REF /OPT:ICF /machine:x64 /OUT:$(DLLOUTDIR)\$(TARGET) /IMPLIB:$(OUTDIR)\$(IMPLIBNAME) 
 	copy $(DLLOUTDIR)\$(TARGET) $(CTEST_SRCDIR)\ 
 
 clean:
