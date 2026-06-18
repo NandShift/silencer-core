@@ -88,7 +88,7 @@ public class AppVersionChecker {
                 LOGGER.warn("Failed to download latest release payload. HTTP {}", response.statusCode());
             }
         } catch (Exception e) {
-            LOGGER.warn("Network request failed (Offline?). Reason: {}", e.getMessage());
+            LOGGER.warn("Network request failed (Offline?). Reason: {}", e.getMessage(), e);
         }
         return dto;
     }

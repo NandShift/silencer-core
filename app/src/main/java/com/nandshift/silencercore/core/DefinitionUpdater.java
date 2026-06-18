@@ -395,7 +395,7 @@ public class DefinitionUpdater {
                 LOGGER.warn("Could not fetch remote version. HTTP Status: {}.", versionResponse.statusCode());
             }
         } catch (Exception e) {
-            LOGGER.warn("Network request failed (Offline?). Reason: {}", e.getMessage());
+            LOGGER.warn("Network request failed (Offline?). Reason: {}", e.getMessage(), e);
         }
         return versionNumber;
     }
@@ -447,7 +447,7 @@ public class DefinitionUpdater {
                 LOGGER.warn("Failed to download full rules payload. HTTP {}", rulesResponse.statusCode());
             }
         } catch (Exception e) {
-            LOGGER.warn("Network request failed (Offline?). Reason: {}", e.getMessage());
+            LOGGER.warn("Network request failed (Offline?). Reason: {}", e.getMessage(), e);
         }
         return dto;
     }
