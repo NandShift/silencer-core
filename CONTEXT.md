@@ -67,7 +67,7 @@ The application follows a modular architecture (`com.nandshift.silencercore`):
   ```powershell
   ./gradlew jpackage
   ```
-  **Write the following in a cmd file and execute it as Administrator after building the application:**
+- **Write the following in a cmd file and execute it as Administrator after building the application:**
   ```powershell
   cd {project directory}
   ./gradlew run -x nmakeCompile --no-daemon
