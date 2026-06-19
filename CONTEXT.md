@@ -47,7 +47,7 @@ The application follows a modular architecture (`com.nandshift.silencercore`):
 - **Visual Studio Build Tools (MSVC):** `nmake` must be in the `PATH` (typically run from "x64 Native Tools Command Prompt").
 
 ### Key Commands
-- **Build everything:**
+- **Build everything (This needs MSVC.):**
   ```powershell
   ./gradlew build
   ```
@@ -57,7 +57,7 @@ The application follows a modular architecture (`com.nandshift.silencercore`):
   ```
 - **Compile native C library only:**
   ```powershell
-  ./gradlew compileNative
+  ./gradlew nmakeCompile 
   ```
 - **Run tests:**
   ```powershell
@@ -67,9 +67,10 @@ The application follows a modular architecture (`com.nandshift.silencercore`):
   ```powershell
   ./gradlew jpackage
   ```
-  **Run the application for admin rights skipping build task so this command does not need MSVC:**
+  **Write the following in a cmd file and execute it as Administrator after building the application:**
   ```powershell
-  ./gradlew run -x compileNative --no-daemon
+  cd {project directory}
+  ./gradlew run -x nmakeCompile --no-daemon
   ```
 
 ## Development Conventions
