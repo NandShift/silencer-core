@@ -108,7 +108,7 @@ application {
 }
 
 // Define a task to run NMake
-tasks.register<Exec>("compileNative") {
+tasks.register<Exec>("compileWithNMake") {
     group = "build"
     description = "Compiles the C native library using MSVC NMake"
 
@@ -123,7 +123,7 @@ tasks.register<Exec>("compileNative") {
 
 // Ensure the native code compiles BEFORE Java processes the resources
 tasks.named<ProcessResources>("processResources") {
-    dependsOn("compileNative")
+    dependsOn("compileWithNMake")
     filesMatching("version.properties") {
         expand("version" to project.version)
     }
