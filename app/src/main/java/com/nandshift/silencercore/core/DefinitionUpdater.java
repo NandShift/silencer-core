@@ -28,8 +28,8 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.crypto.Cipher;
@@ -42,7 +42,7 @@ import org.slf4j.LoggerFactory;
 import com.nandshift.silencercore.SilencerCore;
 import com.nandshift.silencercore.exceptions.DefinitionUpdaterException;
 import com.nandshift.silencercore.exceptions.InitializeException;
-import com.nandshift.silencercore.helper.CaseInsensitiveLinkedHashSet;
+import com.nandshift.silencercore.helper.CaseInsensitiveLinkedHashMap;
 import com.nandshift.silencercore.helper.MiscHelper;
 import com.nandshift.silencercore.models.ActiveRules;
 import com.nandshift.silencercore.models.OSStructSize;
@@ -125,11 +125,11 @@ public class DefinitionUpdater {
             }
         }
 
-        Set<String> activeVbs = CaseInsensitiveLinkedHashSet.createSet();
+        Map<String, String> activeVbs = CaseInsensitiveLinkedHashMap.createMap();
         if (dto.getVbs_zero_thread_processes() != null) {
             for (ProcessRuleDto rule : dto.getVbs_zero_thread_processes()) {
                 if (currentBuild >= rule.getMin_build() && currentBuild <= rule.getMax_build()) {
-                    activeVbs.add(rule.getName());
+                    activeVbs.put(rule.getName(), rule.getName());
                 }
             }
         }
@@ -153,20 +153,20 @@ public class DefinitionUpdater {
             }
         }
 
-        Set<String> activeCritical = CaseInsensitiveLinkedHashSet.createSet();
+        Map<String, String> activeCritical = CaseInsensitiveLinkedHashMap.createMap();
         if (dto.getCritical_processes() != null) {
             for (ProcessRuleDto rule : dto.getCritical_processes()) {
                 if (currentBuild >= rule.getMin_build() && currentBuild <= rule.getMax_build()) {
-                    activeCritical.add(rule.getName());
+                    activeCritical.put(rule.getName(), rule.getName());
                 }
             }
         }
 
-        Set<String> activeTelemetry = CaseInsensitiveLinkedHashSet.createSet();
+        Map<String, String> activeTelemetry = CaseInsensitiveLinkedHashMap.createMap();
         if (dto.getTelemetry_processes() != null) {
             for (ProcessRuleDto rule : dto.getTelemetry_processes()) {
                 if (currentBuild >= rule.getMin_build() && currentBuild <= rule.getMax_build()) {
-                    activeTelemetry.add(rule.getName());
+                    activeTelemetry.put(rule.getName(), rule.getName());
                 }
             }
         }

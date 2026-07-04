@@ -13,7 +13,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,11 +49,11 @@ public class RuleEngine {
     private int ppidOfCurrentProcess = -1;
     private int versionNumber;
     private OSStructSize osStructSize;
-    private Set<String> vbsZeroThreadProcesses;
+    private Map<String, String> vbsZeroThreadProcesses;
     private List<RegistryRule> registryRules;
     private List<TelemetryTask> telemetryTasks;
-    private Set<String> criticalProcesses;
-    private Set<String> telemetryList;
+    private Map<String, String> criticalProcesses;
+    private Map<String, String> telemetryProcesses;
 
     private static final RuleEngine INSTANCE = new RuleEngine();
 
@@ -86,7 +86,7 @@ public class RuleEngine {
             INSTANCE.registryRules = activeRules.registryRules;
             INSTANCE.telemetryTasks = activeRules.telemetryTasks;
             INSTANCE.criticalProcesses = activeRules.criticalProcesses;
-            INSTANCE.telemetryList = activeRules.telemetryProcesses;
+            INSTANCE.telemetryProcesses = activeRules.telemetryProcesses;
             LOGGER.info("RuleEngine has loaded the rule definitions. Rule version: {}", INSTANCE.versionNumber);
             if (!INSTANCE.initNativeEngine()) {
                 throw new InitializeException(RuleEngine.class.getName(), "initNativeEngine failed.");
@@ -167,7 +167,7 @@ public class RuleEngine {
             return;
         }
 
-        boolean isTelemetry = telemetryList.contains(processInfo.getExeName());
+        boolean isTelemetry = telemetryProcesses.containsKey(processInfo.getExeName());
         
         // 2. Hardware / Services (Inherited by children to protect Session 1 tray icons like NVIDIA/Logitech)
         // But telemetry is excluded.
@@ -232,7 +232,7 @@ public class RuleEngine {
     }
 
     public boolean isCriticalProcess(String exeName) {
-        return criticalProcesses.contains(exeName);
+        return criticalProcesses.containsKey(exeName);
     }
 
     public synchronized void updateActiveRules(ActiveRules newRules) {
@@ -245,7 +245,7 @@ public class RuleEngine {
         this.registryRules = newRules.registryRules;
         this.telemetryTasks = newRules.telemetryTasks;
         this.criticalProcesses = newRules.criticalProcesses;
-        this.telemetryList = newRules.telemetryProcesses;
+        this.telemetryProcesses = newRules.telemetryProcesses;
 
         LOGGER.info("RuleEngine hot-swapped to new definition version: {}", newRules.version);
     }
@@ -263,10 +263,14 @@ public class RuleEngine {
     }
 
     public boolean isVbsZeroThreadProcess(String exeName) {
-        return vbsZeroThreadProcesses.contains(exeName);
+        return vbsZeroThreadProcesses.containsKey(exeName);
     }
 
-    public Set<String> getCriticalProcesses() {
-        return Collections.unmodifiableSet(criticalProcesses);
+    public Map<String, String> getCriticalProcesses() {
+        return Collections.unmodifiableMap(criticalProcesses);
+    }
+    
+    public Map<String, String> getTelemetryProcesses() {
+        return Collections.unmodifiableMap(telemetryProcesses);
     }
 }

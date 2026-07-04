@@ -136,7 +136,7 @@ public class LicenseService {
         return false;
     }
 
-    public boolean isValidLicense() {
+    public boolean isLicenseValid() {
         // method stub
         return false;
     }

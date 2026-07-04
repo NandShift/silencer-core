@@ -34,7 +34,7 @@ public class SystemStateTest {
         Advapi32 advapi32 = mock(Advapi32.class);
         Kernel32 kernel32 = mock(Kernel32.class);
 
-        when(licenseService.isValidLicense()).thenReturn(true);
+        when(licenseService.isLicenseValid()).thenReturn(true);
         when(advapi32.createWellKnownSid(any(Win32Const.WellKnownSidType.class), any(), any(), any())).thenReturn(true);
         when(advapi32.checkTokenMembership(any(), any(), any())).thenAnswer(invocation -> {
             MemorySegment isMember = invocation.getArgument(2);

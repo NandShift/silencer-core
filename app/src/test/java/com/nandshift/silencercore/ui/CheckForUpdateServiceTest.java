@@ -98,7 +98,7 @@ public class CheckForUpdateServiceTest {
         mockRelease.setTag_name("v1.0.1");
         when(appVersionChecker.fetchLatestRelease()).thenReturn(mockRelease);
 
-        ActiveRules mockRules = new ActiveRules("2026-05-08", null, Collections.emptySet(), null, null, Collections.emptySet(), Collections.emptySet());
+        ActiveRules mockRules = new ActiveRules("2026-05-08", null, Collections.emptyMap(), null, null, Collections.emptyMap(), Collections.emptyMap());
         when(definitionUpdater.checkForUpdates()).thenReturn(mockRules);
 
         CheckForUpdateService service = CheckForUpdateService.getInstance();

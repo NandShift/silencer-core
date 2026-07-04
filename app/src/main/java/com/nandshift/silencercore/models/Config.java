@@ -18,14 +18,17 @@ public class Config {
     private Integer dashboardRefreshInterval;
     private String globalHotkey; // pro
     private Boolean autoFreezeOnTarget; // pro
-    private Boolean autoInstantRamDrop; // pro
+    private Integer autoFreezeMonitoringInterval; // pro
+    private Integer autoFreezeStartupDelay; // pro
+    private Boolean autoRamDrop; // pro
+    private Integer ramDropDelaySeconds; // pro
     private Boolean panicResumeInclTelemetry; // pro
     private Boolean panicResumeInclTarget; // pro
+    private ExitBehavior exitBehavior; // pro
+    private Boolean keepConfigOnUninstall;
 
     private List<KeyValuePair<String, String>> targetList;
     private List<KeyValuePair<String, String>> customSafeList;
-
-    private Boolean keepConfigOnUninstall;
 
     private Boolean enableProxy;
     private String proxyHost;
@@ -81,12 +84,36 @@ public class Config {
         this.autoFreezeOnTarget = autoFreezeOnTarget;
     }
 
-    public Boolean getAutoInstantRamDrop() {
-        return autoInstantRamDrop;
+    public Integer getAutoFreezeMonitoringInterval() {
+        return autoFreezeMonitoringInterval;
     }
 
-    public void setAutoInstantRamDrop(Boolean autoInstantRamDrop) {
-        this.autoInstantRamDrop = autoInstantRamDrop;
+    public void setAutoFreezeMonitoringInterval(Integer autoFreezeMonitoringInterval) {
+        this.autoFreezeMonitoringInterval = autoFreezeMonitoringInterval;
+    }
+
+    public Integer getAutoFreezeStartupDelay() {
+        return autoFreezeStartupDelay;
+    }
+
+    public void setAutoFreezeStartupDelay(Integer autoFreezeStartupDelay) {
+        this.autoFreezeStartupDelay = autoFreezeStartupDelay;
+    }
+
+    public Boolean getAutoRamDrop() {
+        return autoRamDrop;
+    }
+
+    public void setAutoRamDrop(Boolean autoRamDrop) {
+        this.autoRamDrop = autoRamDrop;
+    }
+
+    public Integer getRamDropDelaySeconds() {
+        return ramDropDelaySeconds;
+    }
+
+    public void setRamDropDelaySeconds(Integer ramDropDelaySeconds) {
+        this.ramDropDelaySeconds = ramDropDelaySeconds;
     }
 
     public Boolean getPanicResumeInclTelemetry() {
@@ -105,6 +132,22 @@ public class Config {
         this.panicResumeInclTarget = panicResumeInclTarget;
     }
 
+    public ExitBehavior getExitBehavior() {
+        return exitBehavior;
+    }
+
+    public void setExitBehavior(ExitBehavior exitBehavior) {
+        this.exitBehavior = exitBehavior;
+    }
+
+    public Boolean getKeepConfigOnUninstall() {
+        return keepConfigOnUninstall;
+    }
+
+    public void setKeepConfigOnUninstall(Boolean keepConfigOnUninstall) {
+        this.keepConfigOnUninstall = keepConfigOnUninstall;
+    }
+
     public List<KeyValuePair<String, String>> getTargetList() {
         return targetList;
     }
@@ -119,14 +162,6 @@ public class Config {
 
     public void setCustomSafeList(List<KeyValuePair<String, String>> customSafeList) {
         this.customSafeList = customSafeList;
-    }
-
-    public Boolean getKeepConfigOnUninstall() {
-        return keepConfigOnUninstall;
-    }
-
-    public void setKeepConfigOnUninstall(Boolean keepConfigOnUninstall) {
-        this.keepConfigOnUninstall = keepConfigOnUninstall;
     }
 
     public Boolean getEnableProxy() {
@@ -156,7 +191,7 @@ public class Config {
     public String getProxyUsername() {
         return proxyUsername;
     }
-    
+
     public void setProxyUsername(String proxyUsername) {
         this.proxyUsername = proxyUsername;
     }

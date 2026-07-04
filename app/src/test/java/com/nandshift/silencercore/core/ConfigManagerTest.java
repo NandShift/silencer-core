@@ -179,7 +179,7 @@ public class ConfigManagerTest {
         config.setDashboardRefreshInterval(3000);
         config.setGlobalHotkey("Ctrl+Shift+F");
         config.setAutoFreezeOnTarget(true);
-        config.setAutoInstantRamDrop(true);
+        config.setAutoRamDrop(true);
         config.setPanicResumeInclTelemetry(true);
         config.setPanicResumeInclTarget(true);
         config.setKeepConfigOnUninstall(true);
@@ -197,7 +197,7 @@ public class ConfigManagerTest {
         assertEquals(3000, manager.getDashboardRefreshInterval());
         assertEquals("Ctrl+Shift+F", manager.getGlobalHotkey());
         assertTrue(manager.isAutoFreezeOnTarget());
-        assertTrue(manager.isAutoInstantRamDrop());
+        assertTrue(manager.isAutoRamDrop());
         assertTrue(manager.isPanicResumeInclTelemetry());
         assertTrue(manager.isPanicResumeInclTarget());
         assertTrue(manager.isKeepConfigOnUninstall());

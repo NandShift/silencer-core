@@ -10,21 +10,21 @@
 package com.nandshift.silencercore.models;
 
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 public class ActiveRules {
 
     public final String version;
     public final OSStructSize osStructSize;
-    public final Set<String> vbsZeroThreadProcesses;
+    public final Map<String, String> vbsZeroThreadProcesses;
     public final List<RegistryRule> registryRules;
     public final List<TelemetryTask> telemetryTasks;
-    public final Set<String> criticalProcesses;
-    public final Set<String> telemetryProcesses;
+    public final Map<String, String> criticalProcesses;
+    public final Map<String, String> telemetryProcesses;
 
-    public ActiveRules(String version, OSStructSize osStructSize, Set<String> vbsZeroThreadProcesses,
+    public ActiveRules(String version, OSStructSize osStructSize, Map<String, String> vbsZeroThreadProcesses,
             List<RegistryRule> registryRules, List<TelemetryTask> telemetryTasks,
-            Set<String> criticalProcesses, Set<String> telemetryProcesses) {
+            Map<String, String> criticalProcesses, Map<String, String> telemetryProcesses) {
         this.version = version;
         this.osStructSize = osStructSize;
         this.vbsZeroThreadProcesses = vbsZeroThreadProcesses;

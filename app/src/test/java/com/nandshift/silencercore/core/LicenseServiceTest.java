@@ -33,7 +33,7 @@ public class LicenseServiceTest {
     void testIsValidLicense() throws Exception {
         LicenseService.initialize();
         LicenseService service = LicenseService.getInstance();
-        assertFalse(service.isValidLicense());
+        assertFalse(service.isLicenseValid());
     }
 
     @Test

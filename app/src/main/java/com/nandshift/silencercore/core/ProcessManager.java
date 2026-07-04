@@ -39,6 +39,7 @@ import com.nandshift.silencercore.models.ErrorCode;
 import com.nandshift.silencercore.models.ProcessCompositeKey;
 import com.nandshift.silencercore.models.ProcessInfo;
 import com.nandshift.silencercore.models.ProcessRule;
+import com.nandshift.silencercore.models.ProcessState;
 import com.nandshift.silencercore.models.ResultSet;
 import com.nandshift.silencercore.models.json.OwnedProcessDto;
 import com.nandshift.silencercore.models.json.RamBaselineDto;
@@ -72,7 +73,7 @@ public class ProcessManager {
     // Store baseline for Reclaimed RAM Calculation
     private final Map<ProcessCompositeKey, Long> preSuspendRamMap = new ConcurrentHashMap<>();
     // Store cpu time for processes suspended by Silencer Core 
-    private final Map<ProcessCompositeKey, Long> silencedByUs = new ConcurrentHashMap<>();
+    private final Map<ProcessCompositeKey, ProcessState> silencedByUs = new ConcurrentHashMap<>();
 
     private long previousTotalSystemTime = -1l;
     // Store cpu time for cpu percantage calculation
@@ -173,7 +174,7 @@ public class ProcessManager {
                     }
                     // Check for Stolen Credit
                     if (info.isSuspended() && silencedByUs.containsKey(info.getCompositeKey())) {
-                        Long lockedCpuTime = silencedByUs.get(info.getCompositeKey());
+                        Long lockedCpuTime = silencedByUs.get(info.getCompositeKey()).getCpuTime();
 
                         // If the process consumed CPU cycles while we thought it was frozen
                         // It means an external tool resumed it and re-suspended it
@@ -306,7 +307,7 @@ public class ProcessManager {
             long cpuTime = getCpuTime(hProcess, pid);
             boolean success = ntdll.ntSuspendProcess(hProcess);
             if (success) {
-                silencedByUs.put(info.getCompositeKey(), cpuTime);
+                silencedByUs.put(info.getCompositeKey(), new ProcessState(cpuTime, System.currentTimeMillis(), false));
             } else {
                 int lastError = ntdll.getLastError();
                 LOGGER.error("Ntdll ntSuspendProcess failed for PID: {}, errorCode: {} - {}", pid, lastError,
@@ -461,11 +462,13 @@ public class ProcessManager {
             dto.ramBaselines = new ArrayList<>();
 
             // 1. Persist Ownership (The FFM Locks)
-            for (Map.Entry<ProcessCompositeKey, Long> entry : silencedByUs.entrySet()) {
+            for (Map.Entry<ProcessCompositeKey, ProcessState> entry : silencedByUs.entrySet()) {
                 OwnedProcessDto oDto = new OwnedProcessDto();
                 oDto.setPid(entry.getKey().pid());
                 oDto.setCreateTime(entry.getKey().createTime());
-                oDto.setSuspendCpuTime(entry.getValue());
+                oDto.setSuspendCpuTime(entry.getValue().getCpuTime());
+                oDto.setFrozenTime(entry.getValue().getFrozenTime());
+                oDto.setRamDropped(entry.getValue().isRamDropped());
                 dto.getOwnedProcesses().add(oDto);
             }
 
@@ -505,7 +508,7 @@ public class ProcessManager {
                 if (dto.ownedProcesses != null) {
                     for (OwnedProcessDto oDto : dto.ownedProcesses) {
                         silencedByUs.put(new ProcessCompositeKey(oDto.getPid(), oDto.getCreateTime()),
-                                oDto.getSuspendCpuTime());
+                                new ProcessState(oDto.getSuspendCpuTime(), oDto.getFrozenTime(), oDto.isRamDropped()));
                     }
                 }
                 if (dto.ramBaselines != null) {

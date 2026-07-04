@@ -11,6 +11,7 @@ package com.nandshift.silencercore.helper;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 public class CaseInsensitiveLinkedHashMap {
     public static Map<String, String> createMap() {
@@ -45,6 +46,15 @@ public class CaseInsensitiveLinkedHashMap {
                     return null;
                 }
                 return super.remove(key.toString().toLowerCase());
+            }
+
+            @Override
+            public Set<String> keySet() {
+                Set<String> set = CaseInsensitiveLinkedHashSet.createSet();
+                for (String key : super.keySet()) {
+                    set.add(key);
+                }
+                return set;
             }
         };
     }

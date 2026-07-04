@@ -21,14 +21,17 @@ public class ConfigDto {
     private int dashboardRefreshInterval;
     private String globalHotkey; // pro
     private boolean autoFreezeOnTarget; // pro
-    private boolean autoInstantRamDrop; // pro
+    private int autoFreezeMonitoringInterval; // pro
+    private int autoFreezeStartupDelay; // pro
+    private boolean autoRamDrop; // pro
+    private int ramDropDelaySeconds; // pro
     private boolean panicResumeInclTelemetry; // pro
     private boolean panicResumeInclTarget; // pro
+    private String exitBehavior; // pro
+    private boolean keepConfigOnUninstall;
 
     private List<KeyValuePairDto> targetList;
     private List<KeyValuePairDto> customSafeList;
-
-    private boolean keepConfigOnUninstall;
 
     private boolean enableProxy;
     private String proxyHost;
@@ -84,12 +87,36 @@ public class ConfigDto {
         this.autoFreezeOnTarget = autoFreezeOnTarget;
     }
 
-    public boolean isAutoInstantRamDrop() {
-        return autoInstantRamDrop;
+    public int getAutoFreezeMonitoringInterval() {
+        return autoFreezeMonitoringInterval;
     }
 
-    public void setAutoInstantRamDrop(boolean autoInstantRamDrop) {
-        this.autoInstantRamDrop = autoInstantRamDrop;
+    public void setAutoFreezeMonitoringInterval(int autoFreezeMonitoringInterval) {
+        this.autoFreezeMonitoringInterval = autoFreezeMonitoringInterval;
+    }
+
+    public int getAutoFreezeStartupDelay() {
+        return autoFreezeStartupDelay;
+    }
+
+    public void setAutoFreezeStartupDelay(int autoFreezeStartupDelay) {
+        this.autoFreezeStartupDelay = autoFreezeStartupDelay;
+    }
+
+    public boolean isAutoRamDrop() {
+        return autoRamDrop;
+    }
+
+    public void setAutoRamDrop(boolean autoRamDrop) {
+        this.autoRamDrop = autoRamDrop;
+    }
+
+    public int getRamDropDelaySeconds() {
+        return ramDropDelaySeconds;
+    }
+
+    public void setRamDropDelaySeconds(int ramDropDelaySeconds) {
+        this.ramDropDelaySeconds = ramDropDelaySeconds;
     }
 
     public boolean isPanicResumeInclTelemetry() {
@@ -108,6 +135,22 @@ public class ConfigDto {
         this.panicResumeInclTarget = panicResumeInclTarget;
     }
 
+    public String getExitBehavior() {
+        return exitBehavior;
+    }
+
+    public void setExitBehavior(String exitBehavior) {
+        this.exitBehavior = exitBehavior;
+    }
+
+    public boolean isKeepConfigOnUninstall() {
+        return keepConfigOnUninstall;
+    }
+
+    public void setKeepConfigOnUninstall(boolean keepConfigOnUninstall) {
+        this.keepConfigOnUninstall = keepConfigOnUninstall;
+    }
+
     public List<KeyValuePairDto> getTargetList() {
         return targetList;
     }
@@ -122,14 +165,6 @@ public class ConfigDto {
 
     public void setCustomSafeList(List<KeyValuePairDto> customSafeList) {
         this.customSafeList = customSafeList;
-    }
-
-    public boolean isKeepConfigOnUninstall() {
-        return keepConfigOnUninstall;
-    }
-
-    public void setKeepConfigOnUninstall(boolean keepConfigOnUninstall) {
-        this.keepConfigOnUninstall = keepConfigOnUninstall;
     }
 
     public boolean isEnableProxy() {
@@ -182,12 +217,16 @@ public class ConfigDto {
         result = prime * result + dashboardRefreshInterval;
         result = prime * result + ((globalHotkey == null) ? 0 : globalHotkey.hashCode());
         result = prime * result + (autoFreezeOnTarget ? 1231 : 1237);
-        result = prime * result + (autoInstantRamDrop ? 1231 : 1237);
+        result = prime * result + autoFreezeMonitoringInterval;
+        result = prime * result + autoFreezeStartupDelay;
+        result = prime * result + (autoRamDrop ? 1231 : 1237);
+        result = prime * result + ramDropDelaySeconds;
         result = prime * result + (panicResumeInclTelemetry ? 1231 : 1237);
         result = prime * result + (panicResumeInclTarget ? 1231 : 1237);
+        result = prime * result + ((exitBehavior == null) ? 0 : exitBehavior.hashCode());
+        result = prime * result + (keepConfigOnUninstall ? 1231 : 1237);
         result = prime * result + ((targetList == null) ? 0 : targetList.hashCode());
         result = prime * result + ((customSafeList == null) ? 0 : customSafeList.hashCode());
-        result = prime * result + (keepConfigOnUninstall ? 1231 : 1237);
         result = prime * result + (enableProxy ? 1231 : 1237);
         result = prime * result + ((proxyHost == null) ? 0 : proxyHost.hashCode());
         result = prime * result + proxyPort;
@@ -226,11 +265,24 @@ public class ConfigDto {
             return false;
         if (autoFreezeOnTarget != other.autoFreezeOnTarget)
             return false;
-        if (autoInstantRamDrop != other.autoInstantRamDrop)
+        if (autoFreezeMonitoringInterval != other.autoFreezeMonitoringInterval)
+            return false;
+        if (autoFreezeStartupDelay != other.autoFreezeStartupDelay)
+            return false;
+        if (autoRamDrop != other.autoRamDrop)
+            return false;
+        if (ramDropDelaySeconds != other.ramDropDelaySeconds)
             return false;
         if (panicResumeInclTelemetry != other.panicResumeInclTelemetry)
             return false;
         if (panicResumeInclTarget != other.panicResumeInclTarget)
+            return false;
+        if (exitBehavior == null) {
+            if (other.exitBehavior != null)
+                return false;
+        } else if (!exitBehavior.equals(other.exitBehavior))
+            return false;
+        if (keepConfigOnUninstall != other.keepConfigOnUninstall)
             return false;
         if (targetList == null) {
             if (other.targetList != null)
@@ -241,8 +293,6 @@ public class ConfigDto {
             if (other.customSafeList != null)
                 return false;
         } else if (!customSafeList.equals(other.customSafeList))
-            return false;
-        if (keepConfigOnUninstall != other.keepConfigOnUninstall)
             return false;
         if (enableProxy != other.enableProxy)
             return false;
@@ -270,12 +320,13 @@ public class ConfigDto {
     public String toString() {
         return "ConfigDto [theme=" + theme + ", language=" + language + ", autoStart=" + autoStart
                 + ", dashboardRefreshInterval=" + dashboardRefreshInterval + ", globalHotkey=" + globalHotkey
-                + ", autoFreezeOnTarget=" + autoFreezeOnTarget  
-                + ", autoInstantRamDrop=" + autoInstantRamDrop + ", panicResumeInclTelemetry="
-                + panicResumeInclTelemetry + ", panicResumeInclTarget=" + panicResumeInclTarget + ", targetList="
-                + targetList + ", customSafeList=" + customSafeList + ", keepConfigOnUninstall=" + keepConfigOnUninstall
+                + ", autoFreezeOnTarget=" + autoFreezeOnTarget + ", autoFreezeMonitoringInterval="
+                + autoFreezeMonitoringInterval + ", autoFreezeStartupDelay=" + autoFreezeStartupDelay
+                + ", autoRamDrop=" + autoRamDrop + ", ramDropDelaySeconds=" + ramDropDelaySeconds
+                + ", panicResumeInclTelemetry=" + panicResumeInclTelemetry + ", panicResumeInclTarget="
+                + panicResumeInclTarget + ", exitBehavior=" + exitBehavior + ", keepConfigOnUninstall="
+                + keepConfigOnUninstall + ", targetList=" + targetList + ", customSafeList=" + customSafeList
                 + ", enableProxy=" + enableProxy + ", proxyHost=" + proxyHost + ", proxyPort=" + proxyPort
                 + ", proxyUsername=" + proxyUsername + ", proxyPassword=" + proxyPassword + "]";
     }
-
 }

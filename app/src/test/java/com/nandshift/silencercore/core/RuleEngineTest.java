@@ -22,9 +22,9 @@ import static org.mockito.Mockito.when;
 
 import java.lang.foreign.MemorySegment;
 import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +47,7 @@ public class RuleEngineTest {
     void setUp() throws Throwable {
         LicenseService licenseService = mock(LicenseService.class);
         RuleEngine ruleEngine = mock(RuleEngine.class);
-        when(licenseService.isValidLicense()).thenReturn(true);
+        when(licenseService.isLicenseValid()).thenReturn(true);
         ConfigManager.initialize(licenseService, ruleEngine);
     }
 
@@ -60,17 +60,17 @@ public class RuleEngineTest {
         Kernel32 kernel32 = mock(Kernel32.class);
 
         when(licenseService.getLicenseKey()).thenReturn("test-key");
-        when(licenseService.isValidLicense()).thenReturn(true);
+        when(licenseService.isLicenseValid()).thenReturn(true);
 
-        Set<String> criticalProcesses = new HashSet<>();
-        criticalProcesses.add("csrss.exe");
-        Set<String> telemetryProcesses = new HashSet<>();
-        telemetryProcesses.add("CompatTelRunner.exe");
+        Map<String, String> criticalProcesses = new HashMap<>();
+        criticalProcesses.put("csrss.exe", "");
+        Map<String, String> telemetryProcesses = new HashMap<>();
+        telemetryProcesses.put("CompatTelRunner.exe", "");
 
         ActiveRules rules = new ActiveRules(
                 "2026.01.01.1",
                 new OSStructSize("SYSTEM_PROCESS_INFO_FULL", 256),
-                new HashSet<>(),
+                new HashMap<>(),
                 null,
                 null,
                 criticalProcesses,
@@ -162,11 +162,11 @@ public class RuleEngineTest {
         ActiveRules newRules = new ActiveRules(
                 "2026.02.01.1",
                 new OSStructSize("SYSTEM_PROCESS_INFO_FULL", 256),
-                new HashSet<>(),
+                new HashMap<>(),
                 null,
                 null,
-                new HashSet<>(),
-                new HashSet<>());
+                new HashMap<>(),
+                new HashMap<>());
         engine.updateActiveRules(newRules);
         assertEquals(202602011, engine.getActiveRuleVersion());
 

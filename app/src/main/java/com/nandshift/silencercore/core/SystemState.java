@@ -99,7 +99,7 @@ public class SystemState {
     }
 
     public void updateUserStatus() {
-        isProUser = licenseService.isValidLicense();
+        isProUser = licenseService.isLicenseValid();
         LOGGER.info("SystemState.isProUser: {}.", INSTANCE.isProUser);
     }
 

@@ -16,6 +16,8 @@ public class OwnedProcessDto {
     private int pid;
     private long createTime;
     private long suspendCpuTime;
+    private long frozenTime;
+    private boolean ramDropped;
 
     public int getPid() {
         return pid;
@@ -41,6 +43,22 @@ public class OwnedProcessDto {
         this.suspendCpuTime = suspendCpuTime;
     }
 
+    public long getFrozenTime() {
+        return frozenTime;
+    }
+
+    public void setFrozenTime(long frozenTime) {
+        this.frozenTime = frozenTime;
+    }
+
+    public boolean isRamDropped() {
+        return ramDropped;
+    }
+
+    public void setRamDropped(boolean ramDropped) {
+        this.ramDropped = ramDropped;
+    }
+
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -48,6 +66,8 @@ public class OwnedProcessDto {
         result = prime * result + pid;
         result = prime * result + (int) (createTime ^ (createTime >>> 32));
         result = prime * result + (int) (suspendCpuTime ^ (suspendCpuTime >>> 32));
+        result = prime * result + (int) (frozenTime ^ (frozenTime >>> 32));
+        result = prime * result + (ramDropped ? 1231 : 1237);
         return result;
     }
 
@@ -66,13 +86,17 @@ public class OwnedProcessDto {
             return false;
         if (suspendCpuTime != other.suspendCpuTime)
             return false;
+        if (frozenTime != other.frozenTime)
+            return false;
+        if (ramDropped != other.ramDropped)
+            return false;
         return true;
     }
 
     @Override
     public String toString() {
         return "OwnedProcessDto [pid=" + pid + ", createTime=" + createTime + ", suspendCpuTime=" + suspendCpuTime
-                + "]";
+                + ", frozenTime=" + frozenTime + ", ramDropped=" + ramDropped + "]";
     }
 
 }

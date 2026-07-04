@@ -278,7 +278,7 @@ public class SettingsController extends BaseController {
                 .setText(String.format(DASHBOARD_REFRESH_VALUE_FORMAT, dashboardRefreshSlider.getValue()));
         globalHotkeyField.setText(configManager.getGlobalHotkey());
         autoFreezeToggle.setSelected(configManager.isAutoFreezeOnTarget());
-        autoRamDropToggle.setSelected(configManager.isAutoInstantRamDrop());
+        autoRamDropToggle.setSelected(configManager.isAutoRamDrop());
         panicResumeInclTelemetryToggle.setSelected(configManager.isPanicResumeInclTelemetry());
         panicResumeInclTargetToggle.setSelected(configManager.isPanicResumeInclTarget());
         keepConfigOnUninstallToggle.setSelected(configManager.isKeepConfigOnUninstall());
@@ -573,7 +573,7 @@ public class SettingsController extends BaseController {
         config.setDashboardRefreshInterval((int) dashboardRefreshSlider.getValue());
         config.setGlobalHotkey(globalHotkeyField.getText());
         config.setAutoFreezeOnTarget(autoFreezeToggle.isSelected());
-        config.setAutoInstantRamDrop(autoRamDropToggle.isSelected());
+        config.setAutoRamDrop(autoRamDropToggle.isSelected());
         config.setPanicResumeInclTelemetry(panicResumeInclTelemetryToggle.isSelected());
         config.setPanicResumeInclTarget(panicResumeInclTargetToggle.isSelected());
         config.setKeepConfigOnUninstall(keepConfigOnUninstallToggle.isSelected());
@@ -702,7 +702,7 @@ public class SettingsController extends BaseController {
         themeComboBox.getSelectionModel().select(new EnumKeyValuePair<>(theme));
         globalHotkeyField.setText(configManager.getGlobalHotkey());
         autoFreezeToggle.setSelected(configManager.isAutoFreezeOnTarget());
-        autoRamDropToggle.setSelected(configManager.isAutoInstantRamDrop());
+        autoRamDropToggle.setSelected(configManager.isAutoRamDrop());
         panicResumeInclTelemetryToggle.setSelected(configManager.isPanicResumeInclTelemetry());
         panicResumeInclTargetToggle.setSelected(configManager.isPanicResumeInclTarget());
 

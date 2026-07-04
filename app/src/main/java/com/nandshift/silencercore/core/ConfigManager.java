@@ -40,6 +40,7 @@ import com.nandshift.silencercore.exceptions.InitializeException;
 import com.nandshift.silencercore.helper.CaseInsensitiveLinkedHashMap;
 import com.nandshift.silencercore.helper.MiscHelper;
 import com.nandshift.silencercore.models.Config;
+import com.nandshift.silencercore.models.ExitBehavior;
 import com.nandshift.silencercore.models.KeyValuePair;
 import com.nandshift.silencercore.models.Language;
 import com.nandshift.silencercore.models.Theme;
@@ -73,9 +74,19 @@ public class ConfigManager {
     private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL = 2000;
     private static final String KEY_DEFAULT_GLOBAL_HOTKEY = "default.global.hotkey";
     private static final String KEY_DEFAULT_AUTO_FREEZE_ON_TARGET = "default.auto.freeze.on.target";
-    private static final String KEY_DEFAULT_AUTO_INSTANT_RAM_DROP = "default.auto.instant.ram.drop";
+    private static final String KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL = "default.autofreeze.monitoring.interval";
+    private static final int DEFAULT_AUTOFREEZE_MONITORING_INTERVAL = 15;
+    private static final String KEY_DEFAULT_AUTOFREEZE_STARTUP_DELAY = "default.autofreeze.startup.delay";
+    private static final int DEFAULT_AUTOFREEZE_STARTUP_DELAY = 30;
+    private static final String KEY_DEFAULT_RAM_DROP_DELAY = "default.ram.drop.delay";
+    private static final int DEFAULT_RAM_DROP_DELAY = 60;
+
+    private static final String KEY_DEFAULT_AUTO_RAM_DROP = "default.auto.ram.drop";
     private static final String KEY_DEFAULT_RESUME_INCL_TELEMETRY = "default.resume.incl.telemetry";
     private static final String KEY_DEFAULT_RESUME_INCL_TARGET = "default.resume.incl.target";
+    private static final String KEY_DEFAULT_EXIT_BEHAVIOR = "default.exit.behavior";
+    @NonNull
+    private static final ExitBehavior DEFAULT_EXIT_BEHAVIOR = ExitBehavior.LEAVE;
     private static final String KEY_DEFAULT_KEEP_CONFIG_ON_UNINSTALL = "default.keep.config.on.uninstall";
     private static final String KEY_DEFAULT_ENABLE_PROXY = "default.enable.proxy";
     private static final String KEY_DEFAULT_PROXY_HOST = "default.proxy.host";
@@ -87,6 +98,19 @@ public class ConfigManager {
     private static final String KEY_DASHBOARD_REFRESH_INTERVAL_MAX = "dashboard.refresh.interval.max";
     private static final int DASHBOARD_REFRESH_INTERVAL_MIN = 1000;
     private static final int DASHBOARD_REFRESH_INTERVAL_MAX = 10000;
+
+    private static final String KEY_AUTOFREEZE_MONITORING_INTERVAL_MIN = "autofreeze.monitoring.interval.min";
+    private static final String KEY_AUTOFREEZE_MONITORING_INTERVAL_MAX = "autofreeze.monitoring.interval.max";
+    private static final int AUTOFREEZE_MONITORING_INTERVAL_MIN = 5;
+    private static final int AUTOFREEZE_MONITORING_INTERVAL_MAX = 60;
+    private static final String KEY_AUTOFREEZE_STARTUP_DELAY_MIN = "autofreeze.startup.delay.min";
+    private static final String KEY_AUTOFREEZE_STARTUP_DELAY_MAX = "autofreeze.startup.delay.max";
+    private static final int AUTOFREEZE_STARTUP_DELAY_MIN = 10;
+    private static final int AUTOFREEZE_STARTUP_DELAY_MAX = 100;
+    private static final String KEY_AUTO_RAM_DROP_DELAY_MIN = "auto.ram.drop.delay.min";
+    private static final String KEY_AUTO_RAM_DROP_DELAY_MAX = "auto.ram.drop.delay.max";
+    private static final int AUTO_RAM_DROP_DELAY_MIN = 10;
+    private static final int AUTO_RAM_DROP_DELAY_MAX = 300;
     private static final byte[] KEY = HexFormat.of().parseHex("23cd975128baa2f35d00d9045b74c0d8");
     private static final byte[] I = HexFormat.of().parseHex("ca04d26ab1a709e51766ea5997b5cac9");
 
@@ -103,9 +127,13 @@ public class ConfigManager {
     private int dashboardRefreshInterval;
     private String globalHotkey; // pro
     private boolean autoFreezeOnTarget; // pro
-    private boolean autoInstantRamDrop; // pro
+    private int autoFreezeMonitoringInterval; // pro
+    private int autoFreezeStartupDelay; // pro
+    private boolean autoRamDrop; // pro
+    private int ramDropDelaySeconds; // pro
     private boolean panicResumeInclTelemetry; // pro
     private boolean panicResumeInclTarget; // pro
+    private ExitBehavior exitBehavior; // pro
     private boolean keepConfigOnUninstall;
 
     // key: lowercase exe file name, value: raw exe file name
@@ -208,9 +236,17 @@ public class ConfigManager {
                 DEFAULT_DASHBOARD_REFRESH_INTERVAL);
         this.globalHotkey = properties.getString(KEY_DEFAULT_GLOBAL_HOTKEY);
         this.autoFreezeOnTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_FREEZE_ON_TARGET));
-        this.autoInstantRamDrop = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_INSTANT_RAM_DROP));
+        this.autoFreezeMonitoringInterval = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL,
+                DEFAULT_AUTOFREEZE_MONITORING_INTERVAL);
+        this.autoFreezeStartupDelay = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_STARTUP_DELAY,
+                DEFAULT_AUTOFREEZE_STARTUP_DELAY);
+        this.autoRamDrop = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_RAM_DROP));
+        this.ramDropDelaySeconds = MiscHelper.getSafeIntProperty(KEY_DEFAULT_RAM_DROP_DELAY,
+                DEFAULT_RAM_DROP_DELAY);
         this.panicResumeInclTelemetry = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_RESUME_INCL_TELEMETRY));
         this.panicResumeInclTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_RESUME_INCL_TARGET));
+        this.exitBehavior = MiscHelper.getEnumFromString(ExitBehavior.class,
+                properties.getString(KEY_DEFAULT_EXIT_BEHAVIOR), DEFAULT_EXIT_BEHAVIOR);
         this.keepConfigOnUninstall = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_KEEP_CONFIG_ON_UNINSTALL));
     }
 
@@ -280,9 +316,15 @@ public class ConfigManager {
                 this.globalHotkey = dto.getGlobalHotkey() != null ? dto.getGlobalHotkey()
                         : properties.getString(KEY_DEFAULT_GLOBAL_HOTKEY);
                 this.autoFreezeOnTarget = dto.isAutoFreezeOnTarget();
-                this.autoInstantRamDrop = dto.isAutoInstantRamDrop();
+                this.autoFreezeMonitoringInterval = validateAutoFreezeMonitoringInterval(
+                        dto.getAutoFreezeMonitoringInterval());
+                this.autoFreezeStartupDelay = validateAutoFreezeStartupDelay(dto.getAutoFreezeStartupDelay());
+                this.autoRamDrop = dto.isAutoRamDrop();
+                this.ramDropDelaySeconds = validateRamDropDelaySeconds(dto.getRamDropDelaySeconds());
                 this.panicResumeInclTelemetry = dto.isPanicResumeInclTelemetry();
                 this.panicResumeInclTarget = dto.isPanicResumeInclTarget();
+                this.exitBehavior = MiscHelper.getEnumFromString(ExitBehavior.class, dto.getExitBehavior(),
+                        DEFAULT_EXIT_BEHAVIOR);
                 this.keepConfigOnUninstall = dto.isKeepConfigOnUninstall();
                 this.enableProxy = dto.isEnableProxy();
                 this.proxyHost = dto.getProxyHost() != null ? dto.getProxyHost()
@@ -298,7 +340,7 @@ public class ConfigManager {
                 String password = dto.getProxyPassword() != null ? decryptData(dto.getProxyPassword(), b) : null;
                 this.proxyPassword = password != null ? password : properties.getString(KEY_DEFAULT_PROXY_PASSWORD);
 
-                if (!licenseService.isValidLicense()) {
+                if (!licenseService.isLicenseValid()) {
                     LOGGER.info("Resetting to defaults for pro features.");
                     resetProTierConfig();
                 }
@@ -331,9 +373,13 @@ public class ConfigManager {
         dto.setDashboardRefreshInterval(this.dashboardRefreshInterval);
         dto.setGlobalHotkey(this.globalHotkey);
         dto.setAutoFreezeOnTarget(this.autoFreezeOnTarget);
-        dto.setAutoInstantRamDrop(this.autoInstantRamDrop);
+        dto.setAutoFreezeMonitoringInterval(this.autoFreezeMonitoringInterval);
+        dto.setAutoFreezeStartupDelay(this.autoFreezeStartupDelay);
+        dto.setAutoRamDrop(this.autoRamDrop);
+        dto.setRamDropDelaySeconds(this.ramDropDelaySeconds);
         dto.setPanicResumeInclTelemetry(this.panicResumeInclTelemetry);
         dto.setPanicResumeInclTarget(this.panicResumeInclTarget);
+        dto.setExitBehavior(this.exitBehavior.name());
         dto.setKeepConfigOnUninstall(this.keepConfigOnUninstall);
         dto.setEnableProxy(this.enableProxy);
         dto.setProxyHost(this.proxyHost);
@@ -342,6 +388,7 @@ public class ConfigManager {
         dto.setProxyPassword(this.proxyPassword);
         return dto;
     }
+
     private static byte[] q = null;
 
     private void sanitizeSafeList(ConfigDto dto) {
@@ -417,13 +464,21 @@ public class ConfigManager {
     }
 
     private static String b = null;
+
     public void resetProTierConfig() {
         this.theme = MiscHelper.getEnumFromString(Theme.class, properties.getString(KEY_DEFAULT_THEME), DEFAULT_THEME);
         this.globalHotkey = properties.getString(KEY_DEFAULT_GLOBAL_HOTKEY);
         this.autoFreezeOnTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_FREEZE_ON_TARGET));
-        this.autoInstantRamDrop = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_INSTANT_RAM_DROP));
+        this.autoFreezeMonitoringInterval = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL,
+                DEFAULT_AUTOFREEZE_MONITORING_INTERVAL);
+        this.autoFreezeStartupDelay = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_STARTUP_DELAY,
+                DEFAULT_AUTOFREEZE_STARTUP_DELAY);
+        this.autoRamDrop = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_RAM_DROP));
+        this.ramDropDelaySeconds = MiscHelper.getSafeIntProperty(KEY_DEFAULT_RAM_DROP_DELAY, DEFAULT_RAM_DROP_DELAY);
         this.panicResumeInclTelemetry = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_RESUME_INCL_TELEMETRY));
         this.panicResumeInclTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_RESUME_INCL_TARGET));
+        this.exitBehavior = MiscHelper.getEnumFromString(ExitBehavior.class,
+                properties.getString(KEY_DEFAULT_EXIT_BEHAVIOR), DEFAULT_EXIT_BEHAVIOR);
     }
 
     public static void x(String s) {
@@ -441,7 +496,7 @@ public class ConfigManager {
         boolean needToSanitize = false;
         try {
             LOGGER.info("Checking Safe List and Target List for critical processes...");
-            for (String criticalProcess : ruleEngine.getCriticalProcesses()) {
+            for (String criticalProcess : ruleEngine.getCriticalProcesses().keySet()) {
                 if (customSafeList.containsKey(criticalProcess) || targetList.containsKey(criticalProcess)) {
                     needToSanitize = true;
                     break;
@@ -509,10 +564,22 @@ public class ConfigManager {
                 dto.setAutoFreezeOnTarget(config.getAutoFreezeOnTarget());
             else
                 dto.setAutoFreezeOnTarget(this.autoFreezeOnTarget);
-            if (config.getAutoInstantRamDrop() != null)
-                dto.setAutoInstantRamDrop(config.getAutoInstantRamDrop());
+            if (config.getAutoFreezeMonitoringInterval() != null)
+                dto.setAutoFreezeMonitoringInterval(config.getAutoFreezeMonitoringInterval());
             else
-                dto.setAutoInstantRamDrop(this.autoInstantRamDrop);
+                dto.setAutoFreezeMonitoringInterval(this.autoFreezeMonitoringInterval);
+            if (config.getAutoFreezeStartupDelay() != null)
+                dto.setAutoFreezeStartupDelay(config.getAutoFreezeStartupDelay());
+            else
+                dto.setAutoFreezeStartupDelay(this.autoFreezeStartupDelay);
+            if (config.getAutoRamDrop() != null)
+                dto.setAutoRamDrop(config.getAutoRamDrop());
+            else
+                dto.setAutoRamDrop(this.autoRamDrop);
+            if (config.getRamDropDelaySeconds() != null)
+                dto.setRamDropDelaySeconds(config.getRamDropDelaySeconds());
+            else
+                dto.setRamDropDelaySeconds(this.ramDropDelaySeconds);
             if (config.getPanicResumeInclTelemetry() != null)
                 dto.setPanicResumeInclTelemetry(config.getPanicResumeInclTelemetry());
             else
@@ -521,6 +588,10 @@ public class ConfigManager {
                 dto.setPanicResumeInclTarget(config.getPanicResumeInclTarget());
             else
                 dto.setPanicResumeInclTarget(this.panicResumeInclTarget);
+            if (config.getExitBehavior() != null)
+                dto.setExitBehavior(config.getExitBehavior().name());
+            else
+                dto.setExitBehavior(this.exitBehavior.name());
             if (config.getKeepConfigOnUninstall() != null)
                 dto.setKeepConfigOnUninstall(config.getKeepConfigOnUninstall());
             else
@@ -564,12 +635,20 @@ public class ConfigManager {
                     this.globalHotkey = config.getGlobalHotkey();
                 if (config.getAutoFreezeOnTarget() != null)
                     this.autoFreezeOnTarget = config.getAutoFreezeOnTarget();
-                if (config.getAutoInstantRamDrop() != null)
-                    this.autoInstantRamDrop = config.getAutoInstantRamDrop();
+                if (config.getAutoFreezeMonitoringInterval() != null)
+                    this.autoFreezeMonitoringInterval = config.getAutoFreezeMonitoringInterval();
+                if (config.getAutoFreezeStartupDelay() != null)
+                    this.autoFreezeStartupDelay = config.getAutoFreezeStartupDelay();
+                if (config.getAutoRamDrop() != null)
+                    this.autoRamDrop = config.getAutoRamDrop();
+                if (config.getRamDropDelaySeconds() != null)
+                    this.ramDropDelaySeconds = config.getRamDropDelaySeconds();
                 if (config.getPanicResumeInclTelemetry() != null)
                     this.panicResumeInclTelemetry = config.getPanicResumeInclTelemetry();
                 if (config.getPanicResumeInclTarget() != null)
                     this.panicResumeInclTarget = config.getPanicResumeInclTarget();
+                if (config.getExitBehavior() != null)
+                    this.exitBehavior = config.getExitBehavior();
                 if (config.getKeepConfigOnUninstall() != null)
                     this.keepConfigOnUninstall = config.getKeepConfigOnUninstall();
                 if (config.getEnableProxy() != null)
@@ -590,7 +669,10 @@ public class ConfigManager {
         }
         return success;
     }
-    static {ConfigManager.x("9a09c6023d13b212");}
+
+    static {
+        ConfigManager.x("9a09c6023d13b212");
+    }
 
     private boolean saveConfigDto(ConfigDto dto) {
         try {
@@ -626,8 +708,43 @@ public class ConfigManager {
         }
     }
 
+    private int validateAutoFreezeMonitoringInterval(int value) {
+        int min = MiscHelper.getSafeIntProperty(KEY_AUTOFREEZE_MONITORING_INTERVAL_MIN,
+                AUTOFREEZE_MONITORING_INTERVAL_MIN);
+        int max = MiscHelper.getSafeIntProperty(KEY_AUTOFREEZE_MONITORING_INTERVAL_MAX,
+                AUTOFREEZE_MONITORING_INTERVAL_MAX);
+        if (value >= min && value <= max) {
+            return value;
+        } else {
+            return MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL,
+                    DEFAULT_AUTOFREEZE_MONITORING_INTERVAL);
+        }
+    }
+
+    private int validateAutoFreezeStartupDelay(int value) {
+        int min = MiscHelper.getSafeIntProperty(KEY_AUTOFREEZE_STARTUP_DELAY_MIN, AUTOFREEZE_STARTUP_DELAY_MIN);
+        int max = MiscHelper.getSafeIntProperty(KEY_AUTOFREEZE_STARTUP_DELAY_MAX, AUTOFREEZE_STARTUP_DELAY_MAX);
+        if (value >= min && value <= max) {
+            return value;
+        } else {
+            return MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_STARTUP_DELAY,
+                    DEFAULT_AUTOFREEZE_STARTUP_DELAY);
+        }
+    }
+
+    private int validateRamDropDelaySeconds(int value) {
+        int min = MiscHelper.getSafeIntProperty(KEY_AUTO_RAM_DROP_DELAY_MIN, AUTO_RAM_DROP_DELAY_MIN);
+        int max = MiscHelper.getSafeIntProperty(KEY_AUTO_RAM_DROP_DELAY_MAX, AUTO_RAM_DROP_DELAY_MAX);
+        if (value >= min && value <= max) {
+            return value;
+        } else {
+            return MiscHelper.getSafeIntProperty(KEY_DEFAULT_RAM_DROP_DELAY,
+                    DEFAULT_RAM_DROP_DELAY);
+        }
+    }
+    
     private List<KeyValuePairDto> sanitizeAndConvert(List<KeyValuePair<String, String>> alist) {
-        Set<String> criticalProcesses = ruleEngine.getCriticalProcesses();
+        Set<String> criticalProcesses = ruleEngine.getCriticalProcesses().keySet();
         List<KeyValuePairDto> list = new ArrayList<>();
         alist.forEach(p -> {
             if (criticalProcesses.contains(p.key()))
@@ -638,9 +755,12 @@ public class ConfigManager {
         return list;
     }
 
-    static {ConfigManager.x("cb10e806ae143405");}
+    static {
+        ConfigManager.x("cb10e806ae143405");
+    }
+
     private List<KeyValuePairDto> sanitizeAndConvert(Map<String, String> amap) {
-        Set<String> criticalProcesses = ruleEngine.getCriticalProcesses();
+        Set<String> criticalProcesses = ruleEngine.getCriticalProcesses().keySet();
         List<KeyValuePairDto> list = new ArrayList<>();
         amap.forEach((k, v) -> {
             if (criticalProcesses.contains(k))
@@ -677,7 +797,7 @@ public class ConfigManager {
             return null;
         }
     }
-    
+
     public Locale getLocale() {
         return Locale.forLanguageTag(language.toString().toLowerCase());
     }
@@ -706,8 +826,20 @@ public class ConfigManager {
         return autoFreezeOnTarget;
     }
 
-    public boolean isAutoInstantRamDrop() {
-        return autoInstantRamDrop;
+    public int getAutoFreezeMonitoringInterval() {
+        return autoFreezeMonitoringInterval;
+    }
+
+    public int getAutoFreezeStartupDelay() {
+        return autoFreezeStartupDelay;
+    }
+
+    public boolean isAutoRamDrop() {
+        return autoRamDrop;
+    }
+
+    public int getRamDropDelaySeconds() {
+        return ramDropDelaySeconds;
     }
 
     public boolean isPanicResumeInclTelemetry() {
@@ -716,6 +848,10 @@ public class ConfigManager {
 
     public boolean isPanicResumeInclTarget() {
         return panicResumeInclTarget;
+    }
+
+    public ExitBehavior getExitBehavior() {
+        return exitBehavior;
     }
 
     public Map<String, String> getTargetListMap() {
