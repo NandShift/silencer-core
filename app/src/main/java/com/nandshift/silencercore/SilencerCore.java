@@ -462,6 +462,7 @@ public class SilencerCore extends Application {
         writeEmergencyLog(message + System.lineSeparator() + sw.toString());
     }
 
+    @SuppressWarnings("null")
     private static void deleteApplicationData() {
         try {
             Path appDataPath = Paths.get(MiscHelper.getConfigDir());

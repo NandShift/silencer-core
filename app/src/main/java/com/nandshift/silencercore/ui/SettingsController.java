@@ -85,8 +85,8 @@ public class SettingsController extends BaseController {
     private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL_MIN = 1000;
     private static final String KEY_DASHBOARD_REFRESH_INTERVAL_MAX = "dashboard.refresh.interval.max";
     private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL_MAX = 10000;
-    private static final String KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TRICKUNIT = "dashboard.refresh.interval.slider.trickunit";
-    private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TRICKUNIT = 1000;
+    private static final String KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT = "dashboard.refresh.interval.slider.tickunit";
+    private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT = 1000;
 
     // Layout
     @FXML
@@ -225,7 +225,7 @@ public class SettingsController extends BaseController {
         dashboardRefreshSlider.setMax(MiscHelper.getSafeIntProperty(KEY_DASHBOARD_REFRESH_INTERVAL_MAX,
                 DEFAULT_DASHBOARD_REFRESH_INTERVAL_MAX));
         dashboardRefreshSlider.setMajorTickUnit(MiscHelper.getSafeIntProperty(
-                KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TRICKUNIT, DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TRICKUNIT));
+                KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT, DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT));
         dashboardRefreshSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             dashboardRefreshValueLabel.setText(String.format(DASHBOARD_REFRESH_VALUE_FORMAT, newVal.doubleValue()));
         });
@@ -650,6 +650,7 @@ public class SettingsController extends BaseController {
         });
     }
 
+    @SuppressWarnings("null")
     private void syncProcessListWithConfig() {
         // Safe List
         Map<String, String> incomingSafeMap = configManager.getCustomSafeListMap();
