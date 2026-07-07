@@ -127,7 +127,7 @@
             <HBox fx:id="bottomBar" styleClass="bottom-bar">
                 <Label fx:id="silencedProcessesLabel" styleClass="silenced-processes-label" />
                 <Label fx:id="reclaimedRamLabel" styleClass="reclaimed-ram-label" />
-                <Label fx:id="statusMessageLabel" styleClass="status-message-label" />
+                <Label fx:id="statusMessageLabel" styleClass="status-message-label" wrapText="true" minHeight="45"/>
                 <Region HBox.hgrow="ALWAYS" />
                 <StackPane fx:id="resumeAllWrapper">
                     <Button fx:id="btnResumeAll" text="%maindashboard.resumeall.button.text" onAction="#handleResumeAll" styleClass="danger, resume-all-button" minWidth="-Infinity">
