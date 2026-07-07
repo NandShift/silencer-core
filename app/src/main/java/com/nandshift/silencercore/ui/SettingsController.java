@@ -87,6 +87,8 @@ public class SettingsController extends BaseController {
     private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL_MAX = 10000;
     private static final String KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT = "dashboard.refresh.interval.slider.tickunit";
     private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT = 1000;
+    private static final String KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT = "dashboard.refresh.interval.slider.tickcount";
+    private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT = 990;
 
     // Layout
     @FXML
@@ -226,6 +228,7 @@ public class SettingsController extends BaseController {
                 DEFAULT_DASHBOARD_REFRESH_INTERVAL_MAX));
         dashboardRefreshSlider.setMajorTickUnit(MiscHelper.getSafeIntProperty(
                 KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT, DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT));
+        dashboardRefreshSlider.setMinorTickCount(MiscHelper.getSafeIntProperty(KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT, DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT));
         dashboardRefreshSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             dashboardRefreshValueLabel.setText(String.format(DASHBOARD_REFRESH_VALUE_FORMAT, newVal.doubleValue()));
         });
