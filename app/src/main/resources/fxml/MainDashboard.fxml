@@ -109,15 +109,15 @@
                     <TableColumn fx:id="colRule" text="%maindashboard.processtable.header.rule.text" styleClass="column-rule"
                         prefWidth="60" minWidth="60" maxWidth="60" />
                     <TableColumn fx:id="colPid" text="%maindashboard.processtable.header.pid.text" styleClass="column-pid"
-                        prefWidth="70" minWidth="45" />
+                        prefWidth="70" minWidth="70" maxWidth="100" />
                     <TableColumn fx:id="colCpu" text="%maindashboard.processtable.header.cpu.text" styleClass="column-cpu"
-                        prefWidth="70" minWidth="50" />
+                        prefWidth="80" minWidth="80" maxWidth="100" />
                     <TableColumn fx:id="colRam" text="%maindashboard.processtable.header.ram.text" styleClass="column-ram"
-                        prefWidth="100" minWidth="80" />
+                        prefWidth="100" minWidth="80" maxWidth="400" />
                     <TableColumn fx:id="colStatus" text="%maindashboard.processtable.header.status.text" styleClass="column-status"
-                        prefWidth="100" minWidth="80" />
+                        prefWidth="100" minWidth="80" maxWidth="180" />
                     <TableColumn fx:id="colFreeze" text="%maindashboard.processtable.header.freeze.text" styleClass="column-freeze"
-                        prefWidth="80" minWidth="80" />
+                        prefWidth="100" minWidth="80" maxWidth="180"/>
                 </columns>
                 <columnResizePolicy>
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

@@ -13,6 +13,8 @@ import java.awt.Desktop;
 import java.io.File;
 import java.net.URI;
 import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
@@ -173,6 +175,8 @@ public class MainDashboardController extends BaseController {
     private TableColumn<ProcessViewModel, ProcessStatus> colStatus;
     @FXML
     private TableColumn<ProcessViewModel, ProcessFreezeToggle> colFreeze;
+
+    private final List<TableColumn<ProcessViewModel, ?>> originalProcessTableColumnOrder = new ArrayList<>();
 
     private ContextMenu rowContextMenu;
 
@@ -656,6 +660,7 @@ public class MainDashboardController extends BaseController {
 
     @SuppressWarnings("unchecked")
     private void setUpTable() {
+        originalProcessTableColumnOrder.addAll(processTable.getColumns());
         processTable.setPlaceholder(new Label(resources.getString("maindashboard.processtable.noprocessesfound.text")));
 
         // Icon
@@ -1094,6 +1099,9 @@ public class MainDashboardController extends BaseController {
     @SuppressWarnings("unchecked")
     public void setDefaultSortOrder() {
         Platform.runLater(() -> {
+            processTable.getColumns().setAll(originalProcessTableColumnOrder);
+            colCpu.setSortType(TableColumn.SortType.DESCENDING);
+            colRam.setSortType(TableColumn.SortType.DESCENDING);
             processTable.getSortOrder().setAll(colCpu, colRam);
         });
     }
@@ -1431,5 +1439,7 @@ public class MainDashboardController extends BaseController {
         if (copyClearDelay != null)
             copyClearDelay.stop();
         copyClearDelay = null;
+        originalProcessTableColumnOrder.clear();
+        processTable = null;
     }
 }
