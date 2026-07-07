@@ -275,7 +275,7 @@ public class ProcessManager {
             return ErrorCode.PID_NOT_FOUND;
         if (info.getRule() == ProcessRule.CRITICAL || info.getRule() == ProcessRule.FIXED_SAFE)
             return ErrorCode.PROTECTED_BY_SILENCER_PRO;
-        if (info.getRule() == ProcessRule.CUSTOM_SAFE)
+        if (info.getRule() == ProcessRule.CUSTOM_SAFE || info.getRule() == ProcessRule.TELEMETRY_SAFE)
             return ErrorCode.PROTECTED_BY_USER;
         if (info.isSuspended())
             return ErrorCode.ALREADY_SUSPENDED;
@@ -383,14 +383,15 @@ public class ProcessManager {
             if (info.isSuspended()) {
                 boolean isOwned = silencedByUs.containsKey(info.getCompositeKey());
                 boolean isTarget = configManager.getTargetListMap().containsKey(info.getExeName());
-                boolean isTelemetry = info.getRule() == ProcessRule.TELEMETRY;
-                
+                boolean isTelemetry = info.getRule() == ProcessRule.TELEMETRY
+                        || info.getRule() == ProcessRule.TELEMETRY_TARGET;
+
                 boolean toResume = false;
                 if (ignoreSettings) {
                     if (isOwned)
                         toResume = true;
                 } else {
-                    if (isTarget && configManager.isPanicResumeInclTarget())
+                    if (isTarget && configManager.isPanicResumeInclTarget() && !isTelemetry)
                         toResume = true;
                     else if (isOwned) {
                         if (isTelemetry && configManager.isPanicResumeInclTelemetry()) {
