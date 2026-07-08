@@ -125,8 +125,8 @@
             </TableView>
 
             <HBox fx:id="bottomBar" styleClass="bottom-bar">
-                <Label fx:id="silencedProcessesLabel" styleClass="silenced-processes-label" />
-                <Label fx:id="reclaimedRamLabel" styleClass="reclaimed-ram-label" />
+                <Label fx:id="silencedProcessesLabel" styleClass="silenced-processes-label" minWidth="-Infinity"/>
+                <Label fx:id="reclaimedRamLabel" styleClass="reclaimed-ram-label" minWidth="-Infinity"/>
                 <Label fx:id="statusMessageLabel" styleClass="status-message-label" wrapText="true" minHeight="45"/>
                 <Region HBox.hgrow="ALWAYS" />
                 <StackPane fx:id="resumeAllWrapper">
