@@ -68,6 +68,10 @@ public class WindowsSystemTray {
             ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG,
             ValueLayout.JAVA_LONG);
     private static final String KEY_SILENCERCORE_SUPPORT_URL = "silencercore.support.url";
+    private static final int TASKBAR_MAX_WAIT_COUNT = 30;
+    private static final long TASKBAR_WAIT_MILLIS = 500L;
+    private static final int ICON_ADDITION_MAX_RETRIES = 10;
+    private static final long ICON_ADDITION_RETRY_DELAY_MILLIS = 500L;
 
     private Kernel32 kernel32;
     private User32 user32;
@@ -199,27 +203,7 @@ public class WindowsSystemTray {
             }
 
             // 3. Add Tray Icon (Shell_NotifyIconW)
-            MemorySegment iconName = arena.allocateFrom(extractIconToTemp(SP_TITLE_ICON_PATH).toString(),
-                    StandardCharsets.UTF_16LE);
-            hIcon = user32.loadImageW(MemorySegment.NULL, iconName, Win32Const.LoadImageTypes.IMAGE_ICON,
-                    0, 0, Win32Const.LoadImageFlags.LR_LOADFROMFILE, Win32Const.LoadImageFlags.LR_DEFAULTSIZE);
-            if (hIcon == null || MemorySegment.NULL.equals(hIcon)) {
-                int lastError = user32.getLastError();
-                String message = MiscHelper.getErrorMessage(lastError, kernel32);
-                LOGGER.error("LoadImageW failed with error code: {} - {}", lastError, message);
-                throw new WindowsSystemTrayException("LoadImageW failed with error code: " + lastError + " - "
-                        + message);
-            }
-
-            nid = createNotifyIconData(arena, hIcon, hWnd);
-            if (!shell32.shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD)) {
-                int lastError = shell32.getLastError();
-                String message = MiscHelper.getErrorMessage(lastError, kernel32);
-                LOGGER.error("ShellNotifyIcon (NIM_ADD) failed with error code: {} - {}", lastError, message);
-                throw new WindowsSystemTrayException(
-                        "ShellNotifyIcon (NIM_ADD) failed with error code: " + lastError + " - "
-                                + message);
-            }
+            addTrayIcon(nid, arena);
 
             // 4. Allocate the MSG struct
             MemorySegment msg = arena.allocate(Msg.STRUCT);
@@ -231,8 +215,10 @@ public class WindowsSystemTray {
                 user32.dispatchMessageW(msg);
             }
         } catch (WindowsSystemTrayException e) {
+            LOGGER.error(e.getMessage(), e);
             throw e;
         } catch (Throwable e) {
+            LOGGER.error(e.getMessage(), e);
             throw new RuntimeException(e);
         } finally {
             // 6. Cleanup (Shell_NotifyIconW DELETE, DestroyWindow, UnregisterClass)
@@ -242,6 +228,85 @@ public class WindowsSystemTray {
             user32.unregisterClassWSilently(lpszClassName, hInstance);
             isRunning = false;
             arena.close();
+        }
+    }
+
+    private void addTrayIcon(MemorySegment nid, Arena arena) throws Throwable {
+        // Load icon
+        MemorySegment iconName = arena.allocateFrom(extractIconToTemp(SP_TITLE_ICON_PATH).toString(),
+                StandardCharsets.UTF_16LE);
+        hIcon = user32.loadImageW(MemorySegment.NULL, iconName, Win32Const.LoadImageTypes.IMAGE_ICON,
+                0, 0, Win32Const.LoadImageFlags.LR_LOADFROMFILE, Win32Const.LoadImageFlags.LR_DEFAULTSIZE);
+        if (hIcon == null || MemorySegment.NULL.equals(hIcon)) {
+            int lastError = user32.getLastError();
+            String message = MiscHelper.getErrorMessage(lastError, kernel32);
+            LOGGER.error("LoadImageW failed with error code: {} - {}", lastError, message);
+            throw new WindowsSystemTrayException("LoadImageW failed with error code: " + lastError + " - "
+                    + message);
+        }
+
+        nid = createNotifyIconData(arena, hIcon, hWnd);
+
+        // Wait for the Taskbar window to actually exist
+        MemorySegment trayClassName = arena.allocateFrom("Shell_TrayWnd", StandardCharsets.UTF_16LE);
+        MemorySegment trayHwnd = null;
+        int shellWaitCount = 0;
+        while (shellWaitCount < TASKBAR_MAX_WAIT_COUNT) {
+            trayHwnd = user32.findWindowW(trayClassName, MemorySegment.NULL);
+
+            if (trayHwnd != null && !MemorySegment.NULL.equals(trayHwnd)) {
+                LOGGER.info("Taskbar (Shell_TrayWnd) detected.");
+                break;
+            }
+
+            LOGGER.debug("Waiting for Windows Explorer shell to start...");
+            try {
+                Thread.sleep(TASKBAR_WAIT_MILLIS);
+            } catch (InterruptedException ie) {
+                LOGGER.warn("Thread sleep is interrputed.", ie);
+                Thread.currentThread().interrupt();
+                break;
+            }
+            shellWaitCount++;
+        }
+
+        if (trayHwnd == null || MemorySegment.NULL.equals(trayHwnd)) {
+            throw new WindowsSystemTrayException("Taskbar did not load within the expected time frame.");
+        }
+
+        // Add icon to the System tray
+        boolean iconAdded = false;
+        int retryCount = 0;
+        while (!iconAdded && retryCount <= ICON_ADDITION_MAX_RETRIES) {
+            if (shell32.shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD)) {
+                iconAdded = true;
+            } else {
+                int lastError = shell32.getLastError();
+                String message = MiscHelper.getErrorMessage(lastError, kernel32);
+                LOGGER.warn(
+                        "ShellNotifyIcon (NIM_ADD) failed with error code: {} - {}. Retrying in {} ms (Attempt {}/{})",
+                        lastError, message, ICON_ADDITION_RETRY_DELAY_MILLIS, retryCount + 1,
+                        ICON_ADDITION_MAX_RETRIES);
+                try {
+                    Thread.sleep(ICON_ADDITION_RETRY_DELAY_MILLIS);
+                } catch (InterruptedException ie) {
+                    LOGGER.warn("Thread sleep is interrputed.", ie);
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+                retryCount++;
+            }
+        }
+        if (iconAdded) {
+            LOGGER.info("System tray icon is added.");
+        } else {
+            int lastError = shell32.getLastError();
+            String message = MiscHelper.getErrorMessage(lastError, kernel32);
+            LOGGER.error("ShellNotifyIcon (NIM_ADD) permanently failed with error code: {} - {}", lastError,
+                    message);
+            throw new WindowsSystemTrayException(
+                    "ShellNotifyIcon (NIM_ADD) failed after " + ICON_ADDITION_MAX_RETRIES + " retries. Error code: "
+                            + lastError + " - " + message);
         }
     }
 
@@ -302,7 +367,7 @@ public class WindowsSystemTray {
     private void restoreTrayIcon() throws Throwable {
         if (!isRunning || hWnd == null || MemorySegment.NULL.equals(hWnd) || hIcon == null || MemorySegment.NULL
                 .equals(hIcon)) {
-            throw new RuntimeException("Could not restore tray icon because necessary objects are dead."); 
+            throw new RuntimeException("Could not restore tray icon because necessary objects are dead.");
         }
 
         try (Arena arena = Arena.ofConfined()) {

@@ -213,6 +213,17 @@ public class User32 {
     private static final MethodHandle HL_REGISTER_WINDOW_MESSAGE_W = NativeLoader.downcallWithCapture(LIB,
             "RegisterWindowMessageW", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
 
+    /**
+     * <p>
+     *   HWND FindWindowW(
+     *      [in, optional] LPCWSTR lpClassName,
+     *      [in, optional] LPCWSTR lpWindowName
+     *  );
+     * </p>
+     */
+    private static final MethodHandle HL_FIND_WINDOW_W = NativeLoader.downcall(LIB, "FindWindowW",
+            FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+
     private static final User32 INSTANCE = new User32();
 
     public static User32 getInstance() {
@@ -534,4 +545,17 @@ public class User32 {
         return result;
     }
 
+    /**
+     * User32 FindWindowW
+     *  
+     * @param lpClassName
+     * @param lpWindowName
+     * @return
+     * @throws Throwable
+     */
+    public MemorySegment findWindowW(MemorySegment lpClassName, MemorySegment lpWindowName) throws Throwable {
+        LOGGER.debug("Invoking the method: {}", "findWindowW");
+        MemorySegment result = (MemorySegment) HL_FIND_WINDOW_W.invokeExact(lpClassName, lpWindowName);
+        return result;
+    }
 }
