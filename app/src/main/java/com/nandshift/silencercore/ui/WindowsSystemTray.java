@@ -298,13 +298,9 @@ public class WindowsSystemTray {
         if (iconAdded) {
             LOGGER.info("System tray icon is added.");
         } else {
-            int lastError = shell32.getLastError();
-            String message = MiscHelper.getErrorMessage(lastError, kernel32);
-            LOGGER.error("ShellNotifyIcon (NIM_ADD) permanently failed with error code: {} - {}", lastError,
-                    message);
+            LOGGER.error("ShellNotifyIcon (NIM_ADD) permanently failed.");
             throw new WindowsSystemTrayException(
-                    "ShellNotifyIcon (NIM_ADD) failed after " + ICON_ADDITION_MAX_RETRIES + " retries. Error code: "
-                            + lastError + " - " + message);
+                    "ShellNotifyIcon (NIM_ADD) failed after " + ICON_ADDITION_MAX_RETRIES + " retries.");
         }
     }
 
