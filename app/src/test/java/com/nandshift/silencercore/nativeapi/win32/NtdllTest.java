@@ -136,10 +136,6 @@ public class NtdllTest {
         boolean result = ntdll.ntSuspendProcess(MemorySegment.NULL);
         assertFalse(result);
         int lastError = ntdll.getLastError();
-        // NTSTATUS is usually returned by Ntdll functions, but our wrapper captures GetLastError too via captureState.
-        // However, Ntdll functions usually return NTSTATUS directly.
-        // In our Ntdll.java, we use downcallWithCapture which captures GetLastError.
-        // For Ntdll, it might be more relevant to check NTSTATUS, but the wrapper sets LAST_ERROR.
-        assertTrue(lastError >= 0);
+        assertTrue(lastError != 0);
     }
 }

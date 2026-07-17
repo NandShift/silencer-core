@@ -310,8 +310,7 @@ public class ProcessManager {
                 silencedByUs.put(info.getCompositeKey(), new ProcessState(cpuTime, System.currentTimeMillis(), false));
             } else {
                 int lastError = ntdll.getLastError();
-                LOGGER.error("Ntdll ntSuspendProcess failed for PID: {}, errorCode: {} - {}", pid, lastError,
-                        MiscHelper.getErrorMessage(lastError, kernel32));
+                LOGGER.error("Ntdll ntSuspendProcess failed for PID: {}, returnValue: {}", pid, lastError);
                 return ErrorCode.NT_SUSPEND_PROCESS_FAIL;
             }
         } catch (GetProcessTimesException e) {
@@ -367,8 +366,7 @@ public class ProcessManager {
                 silencedByUs.remove(info.getCompositeKey());
             } else {
                 int lastError = ntdll.getLastError();
-                LOGGER.error("Ntdll ntResumeProcess failed for PID: {}, errorCode: {} - {}", pid, lastError,
-                        MiscHelper.getErrorMessage(lastError, kernel32));
+                LOGGER.error("Ntdll ntResumeProcess failed for PID: {}, returnValue: {}", pid, lastError);
                 return ErrorCode.NT_RESUME_PROCESS_FAIL;
             }
         } finally {

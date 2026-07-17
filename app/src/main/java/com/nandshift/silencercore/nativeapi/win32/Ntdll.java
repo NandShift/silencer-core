@@ -9,7 +9,6 @@
 
 package com.nandshift.silencercore.nativeapi.win32;
 
-import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
@@ -30,13 +29,13 @@ public final class Ntdll {
     private static final SymbolLookup LIB = NativeLoader.loadInGlobalArena("ntdll");
     private static final ThreadLocal<Integer> LAST_ERROR = ThreadLocal.withInitial(() -> 0);
 
-    private static final MethodHandle HL_NT_SUSPEND_PROCESS = NativeLoader.downcallWithCapture(LIB, "NtSuspendProcess",
+    private static final MethodHandle HL_NT_SUSPEND_PROCESS = NativeLoader.downcall(LIB, "NtSuspendProcess",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
 
-    private static final MethodHandle HL_NT_RESUME_PROCESS = NativeLoader.downcallWithCapture(LIB, "NtResumeProcess",
+    private static final MethodHandle HL_NT_RESUME_PROCESS = NativeLoader.downcall(LIB, "NtResumeProcess",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
 
-    private static final MethodHandle HL_NT_TERMINATE_PROCESS = NativeLoader.downcallWithCapture(LIB, "NtTerminateProcess",
+    private static final MethodHandle HL_NT_TERMINATE_PROCESS = NativeLoader.downcall(LIB, "NtTerminateProcess",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
 
     /**
@@ -50,7 +49,7 @@ public final class Ntdll {
      *  );
      * </p>
      */
-    private static final MethodHandle HL_NT_QUERY_INFORMATION_PROCESS = NativeLoader.downcallWithCapture(LIB,
+    private static final MethodHandle HL_NT_QUERY_INFORMATION_PROCESS = NativeLoader.downcall(LIB,
             "NtQueryInformationProcess",
             FunctionDescriptor.of(ValueLayout.JAVA_INT,
                     ValueLayout.ADDRESS,
@@ -89,9 +88,10 @@ public final class Ntdll {
      */
     public boolean ntSuspendProcess(MemorySegment hProcess) throws Throwable {
         LOGGER.debug("Invoking the method: {}", "NtSuspendProcess");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
-        int result = (int) HL_NT_SUSPEND_PROCESS.invokeExact(capturedState, hProcess);
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
+        int result = (int) HL_NT_SUSPEND_PROCESS.invokeExact(hProcess);
+        if (result != Win32Const.NT_STATUS_SUCCESS) {
+            LAST_ERROR.set(result);
+        }
         return result == Win32Const.NT_STATUS_SUCCESS;
     }
 
@@ -103,9 +103,10 @@ public final class Ntdll {
      */
     public boolean ntResumeProcess(MemorySegment hProcess) throws Throwable {
         LOGGER.debug("Invoking the method: {}", "NtResumeProcess");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
-        int result = (int) HL_NT_RESUME_PROCESS.invokeExact(capturedState, hProcess);
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
+        int result = (int) HL_NT_RESUME_PROCESS.invokeExact(hProcess);
+        if (result != Win32Const.NT_STATUS_SUCCESS) {
+            LAST_ERROR.set(result);
+        }
         return result == Win32Const.NT_STATUS_SUCCESS;
     }
 
@@ -118,9 +119,10 @@ public final class Ntdll {
      */
     public boolean ntTerminateProcess(MemorySegment hProcess, int exitStatus) throws Throwable {
         LOGGER.debug("Invoking the method: {}", "NtTerminateProcess");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
-        int result = (int) HL_NT_TERMINATE_PROCESS.invokeExact(capturedState, hProcess, exitStatus);
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
+        int result = (int) HL_NT_TERMINATE_PROCESS.invokeExact(hProcess, exitStatus);
+        if (result != Win32Const.NT_STATUS_SUCCESS) {
+            LAST_ERROR.set(result);
+        }
         return result == Win32Const.NT_STATUS_SUCCESS;
     }
 
@@ -138,11 +140,12 @@ public final class Ntdll {
             MemorySegment processInformation, int processInformationLength, MemorySegment returnLength)
             throws Throwable {
         LOGGER.debug("Invoking the method: {}", "NtQueryInformationProcess");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
-        int result = (int) HL_NT_QUERY_INFORMATION_PROCESS.invokeExact(capturedState, hProcess, processInformationClass,
+        int result = (int) HL_NT_QUERY_INFORMATION_PROCESS.invokeExact(hProcess, processInformationClass,
                 processInformation,
                 processInformationLength, returnLength);
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
+        if (result != Win32Const.NT_STATUS_SUCCESS) {
+            LAST_ERROR.set(result);
+        }
         return result == Win32Const.NT_STATUS_SUCCESS;
     }
 }
