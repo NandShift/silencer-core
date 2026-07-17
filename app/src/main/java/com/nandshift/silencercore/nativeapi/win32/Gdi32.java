@@ -9,7 +9,6 @@
 
 package com.nandshift.silencercore.nativeapi.win32;
 
-import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
@@ -36,7 +35,7 @@ public class Gdi32 {
      *  );
      * </p>
      */ 
-    private static final MethodHandle HL_CREATE_COMPATIBLE_DC = NativeLoader.downcallWithCapture(LIB, "CreateCompatibleDC",
+    private static final MethodHandle HL_CREATE_COMPATIBLE_DC = NativeLoader.downcall(LIB, "CreateCompatibleDC",
             FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS));
 
     /**
@@ -52,7 +51,7 @@ public class Gdi32 {
      *  ); 
      * </p>
      */
-    private static final MethodHandle HL_GET_DIBITS = NativeLoader.downcallWithCapture(LIB, "GetDIBits",
+    private static final MethodHandle HL_GET_DIBITS = NativeLoader.downcall(LIB, "GetDIBits",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT,
                     ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
 
@@ -63,7 +62,7 @@ public class Gdi32 {
      *  );
      * </p>
      */ 
-    private static final MethodHandle HL_DELETE_DC = NativeLoader.downcallWithCapture(LIB, "DeleteDC",
+    private static final MethodHandle HL_DELETE_DC = NativeLoader.downcall(LIB, "DeleteDC",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
 
     /**
@@ -73,7 +72,7 @@ public class Gdi32 {
      *  );
      * </p>
      */
-    private static final MethodHandle HL_DELETE_OBJECT = NativeLoader.downcallWithCapture(LIB, "DeleteObject",
+    private static final MethodHandle HL_DELETE_OBJECT = NativeLoader.downcall(LIB, "DeleteObject",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
 
     private static final Gdi32 INSTANCE = new Gdi32();
@@ -107,9 +106,7 @@ public class Gdi32 {
      */
     public MemorySegment createCompatibleDC(MemorySegment hdc) throws Throwable {
         LOGGER.debug("Invoking the method: {}", "createCompatibleDC");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
-        MemorySegment result = (MemorySegment) HL_CREATE_COMPATIBLE_DC.invokeExact(capturedState, hdc);
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
+        MemorySegment result = (MemorySegment) HL_CREATE_COMPATIBLE_DC.invokeExact(hdc);
         return result;
     }
 
@@ -129,9 +126,7 @@ public class Gdi32 {
     public int getDIBits(MemorySegment hdc, MemorySegment hbm, int start, int cLines, MemorySegment lpvBits,
             MemorySegment lpbmi, Win32Const.GetDIBitsColorType usage) throws Throwable {
         LOGGER.debug("Invoking the method: {}", "getDIBits");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
-        int result = (int) HL_GET_DIBITS.invokeExact(capturedState, hdc, hbm, start, cLines, lpvBits, lpbmi, usage.getValue());
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
+        int result = (int) HL_GET_DIBITS.invokeExact(hdc, hbm, start, cLines, lpvBits, lpbmi, usage.getValue());
         return result;
     }
 
@@ -144,9 +139,7 @@ public class Gdi32 {
      */
     public boolean deleteDC(MemorySegment hdc) throws Throwable {
         LOGGER.debug("Invoking the method: {}", "deleteDC");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
-        int result = (int) HL_DELETE_DC.invokeExact(capturedState, hdc);
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
+        int result = (int) HL_DELETE_DC.invokeExact(hdc);
         return result != Win32Const.C_BOOL_FALSE;
     }
 
@@ -159,7 +152,7 @@ public class Gdi32 {
             if (hdc != null && !MemorySegment.NULL.equals(hdc))
                 deleteDC(hdc);
         } catch (Throwable e) {
-            LOGGER.error("DeleteDC failed. errorCode: {}", getLastError(), e);
+            LOGGER.error("DeleteDC failed.", e);
         }
     }
 
@@ -171,9 +164,7 @@ public class Gdi32 {
      */
     public boolean deleteObject(MemorySegment ho) throws Throwable {
         LOGGER.debug("Invoking the method: {}", "deleteDC");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
-        int result = (int) HL_DELETE_OBJECT.invokeExact(capturedState, ho);
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
+        int result = (int) HL_DELETE_OBJECT.invokeExact(ho);
         return result != Win32Const.C_BOOL_FALSE;
     }
 
@@ -186,7 +177,7 @@ public class Gdi32 {
             if (ho != null && !MemorySegment.NULL.equals(ho))
                 deleteObject(ho);
             } catch (Throwable e) {
-            LOGGER.error("DeleteObject failed. errorCode: {}", getLastError(), e);
+            LOGGER.error("DeleteObject failed.", e);
         }
     }
 }

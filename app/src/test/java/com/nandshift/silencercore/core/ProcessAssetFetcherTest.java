@@ -131,7 +131,7 @@ public class ProcessAssetFetcherTest {
         org.mockito.Mockito.lenient().when(version.getFileVersionInfoSizeW(any(), any())).thenReturn(0);
 
         // 3. Mock shell32.shGetFileInfo
-        org.mockito.Mockito.lenient().when(shell32.shGetFileInfo(any(), anyInt(), any(), anyInt(), any()))
+        org.mockito.Mockito.lenient().when(shell32.shGetFileInfoW(any(), anyInt(), any(), anyInt(), any()))
                 .thenReturn(0L);
 
         ProcessAsset asset = fetcher.fetchAssets(key, fallback);
@@ -165,7 +165,7 @@ public class ProcessAssetFetcherTest {
         Mockito.lenient().when(version.verQueryValueW(any(), any(), any(), any())).thenReturn(false);
 
         // Mock shell32.shGetFileInfo
-        Mockito.lenient().when(shell32.shGetFileInfo(any(), anyInt(), any(), anyInt(),
+        Mockito.lenient().when(shell32.shGetFileInfoW(any(), anyInt(), any(), anyInt(),
                 any(Win32Const.SHGetFileInfoFlags.class), any(Win32Const.SHGetFileInfoFlags.class))).thenAnswer(inv -> {
                     MemorySegment psfi = inv.getArgument(2);
                     ShFileInfoW.VH_H_ICON.set(psfi, 0L, MemorySegment.ofAddress(0x5678));

@@ -113,7 +113,7 @@ public class ProcessAssetFetcher {
 
             // 2. Get the Native Icon via Shell32.dll
             MemorySegment shfi = arena.allocate(ShFileInfoW.STRUCT);
-            long result = shell32.shGetFileInfo(
+            long result = shell32.shGetFileInfoW(
                     utf16Path,
                     0,
                     shfi,
@@ -130,10 +130,8 @@ public class ProcessAssetFetcher {
                             fallbackExeName);
                 }
             } else {
-                int lastError = shell32.getLastError();
-                LOGGER.warn("ShGetFileInfo failed for PID: {}, Process: {} with error code: {} - {}",
-                        compositeKey.pid(), fallbackExeName, lastError,
-                        MiscHelper.getErrorMessage(lastError, kernel32));
+                LOGGER.warn("ShGetFileInfo failed for PID: {}, Process: {}",
+                        compositeKey.pid(), fallbackExeName);
             }
 
             return new ProcessAsset(friendlyName, icon);
@@ -243,9 +241,7 @@ public class ProcessAssetFetcher {
 
             hdc = gdi32.createCompatibleDC(MemorySegment.NULL);
             if (hdc == null || MemorySegment.NULL.equals(hdc)) {
-                int errorCode = gdi32.getLastError();
-                LOGGER.warn("CreateCompatibleDC failed with error code: {} - {}. PID: {}, Process: {}", errorCode,
-                        MiscHelper.getErrorMessage(errorCode, kernel32), pid, fallbackName);
+                LOGGER.warn("CreateCompatibleDC failed. PID: {}, Process: {}", pid, fallbackName);
                 return fxImage;
             }
 
@@ -258,9 +254,7 @@ public class ProcessAssetFetcher {
             int gdibResult = gdi32.getDIBits(hdc, hbmColor, 0, 0, MemorySegment.NULL, bmi,
                     Win32Const.GetDIBitsColorType.DIB_RGB_COLORS);
             if (gdibResult == Win32Const.C_BOOL_FALSE) {
-                int errorCode = gdi32.getLastError();
-                LOGGER.warn("GetDIBits failed with error code: {} - {}. PID: {}, Process: {}", errorCode,
-                        MiscHelper.getErrorMessage(errorCode, kernel32), pid, fallbackName);
+                LOGGER.warn("GetDIBits failed. PID: {}, Process: {}", pid, fallbackName);
                 return fxImage;
             }
 
@@ -285,9 +279,7 @@ public class ProcessAssetFetcher {
             gdibResult = gdi32.getDIBits(hdc, hbmColor, 0, height, pixels, bmi,
                     Win32Const.GetDIBitsColorType.DIB_RGB_COLORS);
             if (gdibResult == Win32Const.C_BOOL_FALSE) {
-                int errorCode = gdi32.getLastError();
-                LOGGER.warn("GetDIBits failed with error code: {} - {}. PID: {}, Process: {}", errorCode,
-                        MiscHelper.getErrorMessage(errorCode, kernel32), pid, fallbackName);
+                LOGGER.warn("GetDIBits failed. PID: {}, Process: {}", pid, fallbackName);
                 return fxImage;
             }
 

@@ -9,7 +9,6 @@
 
 package com.nandshift.silencercore.nativeapi.win32;
 
-import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
@@ -41,7 +40,7 @@ public class Shell32 {
      *  ); 
      * </p>
      */
-    private static final MethodHandle HL_SH_GET_FILE_INFO = NativeLoader.downcallWithCapture(LIB, "SHGetFileInfoW",
+    private static final MethodHandle HL_SH_GET_FILE_INFO_W = NativeLoader.downcall(LIB, "SHGetFileInfoW",
             FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS,
                     ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
 
@@ -53,7 +52,7 @@ public class Shell32 {
      *  );
      * </p>
      */
-    private static final MethodHandle HL_SHELL_NOTIFY_ICON_W = NativeLoader.downcallWithCapture(LIB,
+    private static final MethodHandle HL_SHELL_NOTIFY_ICON_W = NativeLoader.downcall(LIB,
             "Shell_NotifyIconW",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
     /**
@@ -100,17 +99,15 @@ public class Shell32 {
      * @return
      * @throws Throwable
      */
-    public long shGetFileInfo(MemorySegment pszPath, int dwFileAttributes, MemorySegment psfi, int cbFileInfo,
+    public long shGetFileInfoW(MemorySegment pszPath, int dwFileAttributes, MemorySegment psfi, int cbFileInfo,
             Win32Const.SHGetFileInfoFlags... uFlags) throws Throwable {
-        LOGGER.debug("Invoking the method: {}", "shGetFileInfo");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
+        LOGGER.debug("Invoking the method: {}", "shGetFileInfoW");
         int flags = 0;
         for (Win32Const.SHGetFileInfoFlags flag : uFlags) {
             flags |= flag.getValue();
         }
-        long result = (long) HL_SH_GET_FILE_INFO.invokeExact(capturedState, pszPath, dwFileAttributes, psfi, cbFileInfo,
+        long result = (long) HL_SH_GET_FILE_INFO_W.invokeExact(pszPath, dwFileAttributes, psfi, cbFileInfo,
                 flags);
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
         return result;
     }
 
@@ -122,15 +119,13 @@ public class Shell32 {
      * @return true if success
      * @throws Throwable
      */
-    public boolean shellNotifyIcon(MemorySegment lpData, Win32Const.ShellNotifyIconFlags... dwMessage) throws Throwable {
-        LOGGER.debug("Invoking the method: {}", "shellNotifyIcon");
-        MemorySegment capturedState = Arena.ofAuto().allocate(NativeLoader.CAPTURED_STATE_LAYOUT);
+    public boolean shellNotifyIconW(MemorySegment lpData, Win32Const.ShellNotifyIconFlags... dwMessage) throws Throwable {
+        LOGGER.debug("Invoking the method: {}", "shellNotifyIconW");
         int flags = 0;
         for (Win32Const.ShellNotifyIconFlags flag : dwMessage) {
             flags |= flag.getValue();
         }
-        int result = (int) HL_SHELL_NOTIFY_ICON_W.invokeExact(capturedState, flags, lpData);
-        LAST_ERROR.set((int) NativeLoader.VH_GET_LAST_ERROR.get(capturedState, 0L));
+        int result = (int) HL_SHELL_NOTIFY_ICON_W.invokeExact(flags, lpData);
         return result != Win32Const.C_BOOL_FALSE;
     }
 
@@ -142,9 +137,9 @@ public class Shell32 {
     public void removeIconSilently(MemorySegment nid) {
         try {
             if (nid != null && !MemorySegment.NULL.equals(nid))
-                shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_DELETE);
+                shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_DELETE);
         } catch (Throwable e) {
-            LOGGER.error("ShellNotifyIcon (NIM_DELETE) failed. errorCode: {}", getLastError(), e);
+            LOGGER.error("ShellNotifyIcon (NIM_DELETE) failed.", e);
         }
     }
 

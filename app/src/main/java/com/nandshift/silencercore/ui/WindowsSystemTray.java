@@ -278,14 +278,12 @@ public class WindowsSystemTray {
         boolean iconAdded = false;
         int retryCount = 0;
         while (!iconAdded && retryCount <= ICON_ADDITION_MAX_RETRIES) {
-            if (shell32.shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD)) {
+            if (shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD)) {
                 iconAdded = true;
             } else {
-                int lastError = shell32.getLastError();
-                String message = MiscHelper.getErrorMessage(lastError, kernel32);
                 LOGGER.warn(
-                        "ShellNotifyIcon (NIM_ADD) failed with error code: {} - {}. Retrying in {} ms (Attempt {}/{})",
-                        lastError, message, ICON_ADDITION_RETRY_DELAY_MILLIS, retryCount + 1,
+                        "ShellNotifyIcon (NIM_ADD) failed. Retrying in {} ms (Attempt {}/{})",
+                        ICON_ADDITION_RETRY_DELAY_MILLIS, retryCount + 1,
                         ICON_ADDITION_MAX_RETRIES);
                 try {
                     Thread.sleep(ICON_ADDITION_RETRY_DELAY_MILLIS);
@@ -373,10 +371,8 @@ public class WindowsSystemTray {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment nid = createNotifyIconData(arena, hIcon, hWnd);
 
-            if (!shell32.shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD)) {
-                int lastError = shell32.getLastError();
-                LOGGER.error("Failed to restore system tray icon. ShellNotifyIcon (NIM_ADD) returned error: {} - {}",
-                        lastError, MiscHelper.getErrorMessage(lastError, kernel32));
+            if (!shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD)) {
+                LOGGER.error("Failed to restore system tray icon. ShellNotifyIcon (NIM_ADD) returned error.");
             } else {
                 LOGGER.info("System tray icon restored successfully.");
             }
@@ -402,12 +398,9 @@ public class WindowsSystemTray {
             NotifyIconDataW.VH_U_FLAGS.set(nid, 0L, Win32Const.NotifyIconDataFlags.NIF_TIP.getValue());
             NotifyIconDataW.setSzTip(nid, newTooltip);
 
-            if (!shell32.shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_MODIFY)) {
-                int lastError = shell32.getLastError();
-                String message = MiscHelper.getErrorMessage(lastError, kernel32);
-                LOGGER.error("ShellNotifyIcon (NIM_MODIFY) failed with error code: {} - {}", lastError, message);
-                throw new WindowsSystemTrayException("ShellNotifyIcon (NIM_MODIFY) failed with error code: " + lastError
-                        + " - " + message);
+            if (!shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_MODIFY)) {
+                LOGGER.error("ShellNotifyIcon (NIM_MODIFY) failed.");
+                throw new WindowsSystemTrayException("ShellNotifyIcon (NIM_MODIFY) failed.");
             }
         }
     }
@@ -641,12 +634,10 @@ public class WindowsSystemTray {
 
             NotifyIconDataW.VH_DW_INFO_FLAGS.set(nid, 0L, infoFlags.getValue());
 
-            boolean success = shell32.shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_MODIFY);
+            boolean success = shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_MODIFY);
 
             if (!success) {
-                int lastError = shell32.getLastError();
-                LOGGER.error("ShellNotifyIcon (NIM_MODIFY) failed with error code: {} - {}", lastError,
-                        MiscHelper.getErrorMessage(lastError, kernel32));
+                LOGGER.error("ShellNotifyIcon (NIM_MODIFY) failed.");
             } else {
                 LOGGER.info("System tray notification displayed: {}", message);
             }

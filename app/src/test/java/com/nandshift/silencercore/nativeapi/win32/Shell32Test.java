@@ -40,7 +40,7 @@ public class Shell32Test {
             // SHGFI_ICON = 0x000000100
             Win32Const.SHGetFileInfoFlags uFlags = Win32Const.SHGetFileInfoFlags.SHGFI_ICON;
 
-            long result = shell32.shGetFileInfo(pszPath, 0, psfi, (int) ShFileInfoW.STRUCT.byteSize(), uFlags);
+            long result = shell32.shGetFileInfoW(pszPath, 0, psfi, (int) ShFileInfoW.STRUCT.byteSize(), uFlags);
 
             assertNotEquals(0, result, "SHGetFileInfoW should return non-zero");
 
@@ -66,7 +66,7 @@ public class Shell32Test {
             String path = "C:\\Windows\\System32\\kernel32.dll";
             MemorySegment pszPath = arena.allocateFrom(path, StandardCharsets.UTF_16LE);
             MemorySegment psfi = arena.allocate(ShFileInfoW.STRUCT);
-            shell32.shGetFileInfo(pszPath, 0, psfi, (int) ShFileInfoW.STRUCT.byteSize(),
+            shell32.shGetFileInfoW(pszPath, 0, psfi, (int) ShFileInfoW.STRUCT.byteSize(),
                     Win32Const.SHGetFileInfoFlags.SHGFI_ICON);
             hIcon = (MemorySegment) ShFileInfoW.VH_H_ICON.get(psfi, 0L);
             assertNotNull(hIcon);
@@ -85,18 +85,18 @@ public class Shell32Test {
             NotifyIconDataW.setSzTip(nid, tip);
 
             // 3. Add Icon
-            boolean added = shell32.shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD);
+            boolean added = shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD);
 
             // 4. Modify Icon
             if (added) {
                 String newTip = "Modified Tip";
                 NotifyIconDataW.setSzTip(nid, newTip);
-                boolean modified = shell32.shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_MODIFY);
+                boolean modified = shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_MODIFY);
                 assertTrue(modified, "Modify should succeed if add succeeded");
             }
 
             // 5. Delete Icon (Cleanup)
-            boolean deleted = shell32.shellNotifyIcon(nid, Win32Const.ShellNotifyIconFlags.NIM_DELETE);
+            boolean deleted = shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_DELETE);
 
             // If added was true, deleted should also be true.
             if (added) {

@@ -48,7 +48,7 @@ public class User32Test {
             MemorySegment psfi = arena.allocate(ShFileInfoW.STRUCT);
             Win32Const.SHGetFileInfoFlags uFlags = Win32Const.SHGetFileInfoFlags.SHGFI_ICON;
 
-            long result = shell32.shGetFileInfo(pszPath, 0, psfi, (int) ShFileInfoW.STRUCT.byteSize(), uFlags);
+            long result = shell32.shGetFileInfoW(pszPath, 0, psfi, (int) ShFileInfoW.STRUCT.byteSize(), uFlags);
             assertNotEquals(0, result);
 
             MemorySegment hIcon = (MemorySegment) ShFileInfoW.VH_H_ICON.get(psfi, 0L);
