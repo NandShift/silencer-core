@@ -118,7 +118,7 @@ public class ProcessAssetFetcher {
                     0,
                     shfi,
                     (int) ShFileInfoW.STRUCT.byteSize(),
-                    Win32Const.SHGetFileInfoFlags.SHGFI_ICON, Win32Const.SHGetFileInfoFlags.SHGFI_SMALLICON);
+                    Win32Const.SHGetFileInfoFlags.SHGFI_ICON, Win32Const.SHGetFileInfoFlags.SHGFI_ICON);
 
             Image icon = null;
             if (result != Win32Const.C_BOOL_FALSE) {
