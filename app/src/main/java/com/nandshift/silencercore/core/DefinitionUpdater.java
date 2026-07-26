@@ -125,7 +125,7 @@ public class DefinitionUpdater {
             }
         }
 
-        Map<String, String> activeVbs = CaseInsensitiveLinkedHashMap.createMap();
+        Map<String, String> activeVbs = new CaseInsensitiveLinkedHashMap<>();
         if (dto.getVbs_zero_thread_processes() != null) {
             for (ProcessRuleDto rule : dto.getVbs_zero_thread_processes()) {
                 if (currentBuild >= rule.getMin_build() && currentBuild <= rule.getMax_build()) {
@@ -153,7 +153,7 @@ public class DefinitionUpdater {
             }
         }
 
-        Map<String, String> activeCritical = CaseInsensitiveLinkedHashMap.createMap();
+        Map<String, String> activeCritical = new CaseInsensitiveLinkedHashMap<>();
         if (dto.getCritical_processes() != null) {
             for (ProcessRuleDto rule : dto.getCritical_processes()) {
                 if (currentBuild >= rule.getMin_build() && currentBuild <= rule.getMax_build()) {
@@ -162,7 +162,7 @@ public class DefinitionUpdater {
             }
         }
 
-        Map<String, String> activeTelemetry = CaseInsensitiveLinkedHashMap.createMap();
+        Map<String, String> activeTelemetry = new CaseInsensitiveLinkedHashMap<>();
         if (dto.getTelemetry_processes() != null) {
             for (ProcessRuleDto rule : dto.getTelemetry_processes()) {
                 if (currentBuild >= rule.getMin_build() && currentBuild <= rule.getMax_build()) {

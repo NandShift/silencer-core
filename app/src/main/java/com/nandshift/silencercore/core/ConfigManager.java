@@ -137,10 +137,10 @@ public class ConfigManager {
     private boolean keepConfigOnUninstall;
 
     // key: lowercase exe file name, value: raw exe file name
-    private Map<String, String> targetList = CaseInsensitiveLinkedHashMap.createMap();
+    private Map<String, String> targetList = new CaseInsensitiveLinkedHashMap<>();
     private Map<String, String> unmodifiableTargetList = Collections
             .unmodifiableMap(targetList);
-    private Map<String, String> customSafeList = CaseInsensitiveLinkedHashMap.createMap();
+    private Map<String, String> customSafeList = new CaseInsensitiveLinkedHashMap<>();
     private Map<String, String> unmodifiableCustomSafeList = Collections
             .unmodifiableMap(customSafeList);
 

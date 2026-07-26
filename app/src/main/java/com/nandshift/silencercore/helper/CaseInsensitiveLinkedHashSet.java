@@ -9,47 +9,70 @@
 
 package com.nandshift.silencercore.helper;
 
+import java.util.Collection;
 import java.util.LinkedHashSet;
-import java.util.Set;
 
-public class CaseInsensitiveLinkedHashSet {
-    public static Set<String> createSet() {
-        Set<String> set = new LinkedHashSet<>() {
-            @Override
-            public boolean contains(Object o) {
-                if (o == null) {
-                    return false;
-                }
-                return super.contains(o.toString().toLowerCase());
-            }
+/**
+ * A LinkedHashSet where string elements are always evaluated case-insensitively.
+ */
+public class CaseInsensitiveLinkedHashSet extends LinkedHashSet<String> {
 
-            @Override
-            public boolean add(String e) {
-                if (e == null) {
-                    return false;
-                }
-                return super.add(e.toLowerCase());
-            }
-
-            @Override
-            public boolean remove(Object o) {
-                if (o == null) {
-                    return false;
-                }
-                return super.remove(o.toString().toLowerCase());
-            }
-        };
-        return set;
+    /**
+     * Constructs an empty insertion-ordered set.
+     */
+    public CaseInsensitiveLinkedHashSet() {
+        super();
     }
 
-    public static Set<String> copyOf(Set<String> set) {
-        Set<String> copy = createSet();
-        for (String element : set) {
-            copy.add(element);
+    /**
+     * Copy constructor (replaces the static copyOf method).
+     * Creates a copy of the provided collection, converting all elements to lowercase.
+     * 
+     * @param c The collection whose elements are to be placed into this set.
+     */
+    public CaseInsensitiveLinkedHashSet(Collection<? extends String> c) {
+        super();
+        if (c != null) {
+            this.addAll(c); // Routes through the overridden add() method safely
         }
-        return copy;
     }
 
-    private CaseInsensitiveLinkedHashSet() {
+    @Override
+    public boolean add(String e) {
+        if (e == null) {
+            return false;
+        }
+        return super.add(e.toLowerCase());
+    }
+
+    @Override
+    public boolean contains(Object o) {
+        if (o == null) {
+            return false;
+        }
+        return super.contains(o.toString().toLowerCase());
+    }
+
+    @Override
+    public boolean remove(Object o) {
+        if (o == null) {
+            return false;
+        }
+        return super.remove(o.toString().toLowerCase());
+    }
+
+    /**
+     * Defensively override bulk addition to guarantee case-insensitivity 
+     * even if the superclass optimization changes in future Java versions.
+     */
+    @Override
+    public boolean addAll(Collection<? extends String> c) {
+        boolean modified = false;
+        for (String e : c) {
+            if (this.add(e)) {
+                modified = true;
+            }
+        }
+        return modified;
     }
 }

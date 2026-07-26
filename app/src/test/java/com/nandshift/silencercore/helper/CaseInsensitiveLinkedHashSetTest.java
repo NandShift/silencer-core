@@ -18,8 +18,8 @@ import org.junit.jupiter.api.Test;
 public class CaseInsensitiveLinkedHashSetTest {
 
     @Test
-    void testCreateSet() {
-        Set<String> set = CaseInsensitiveLinkedHashSet.createSet();
+    void testConstructorAndBasicOperations() {
+        Set<String> set = new CaseInsensitiveLinkedHashSet();
 
         assertTrue(set.add("Test"));
         assertFalse(set.add("TEST")); // already exists case-insensitively
@@ -36,11 +36,23 @@ public class CaseInsensitiveLinkedHashSetTest {
     }
 
     @Test
-    void testCopyOf() {
-        Set<String> set = CaseInsensitiveLinkedHashSet.createSet();
+    void testCopyConstructor() {
+        Set<String> set = new CaseInsensitiveLinkedHashSet();
         set.add("Data");
 
-        Set<String> copy = CaseInsensitiveLinkedHashSet.copyOf(set);
+        Set<String> copy = new CaseInsensitiveLinkedHashSet(set);
         assertTrue(copy.contains("DATA"));
+
+        Set<String> nullCopy = new CaseInsensitiveLinkedHashSet(null);
+        assertTrue(nullCopy.isEmpty());
+    }
+
+    @Test
+    void testAddAll() {
+        Set<String> set = new CaseInsensitiveLinkedHashSet();
+        assertTrue(set.addAll(java.util.List.of("One", "TWO", "one")));
+        assertEquals(2, set.size());
+        assertTrue(set.contains("one"));
+        assertTrue(set.contains("two"));
     }
 }
