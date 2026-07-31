@@ -146,6 +146,7 @@ public class SilencerCore extends Application {
             windowManager = WindowManager.getInstance();
             windowManager.buildDashboardStage(stage);
             windowManager.buildSettingsStage();
+            preloadStage(stage);
             windowManager.startSystemTray();
 
         } catch (InitializeException e) {
@@ -209,8 +210,8 @@ public class SilencerCore extends Application {
         instanceMutexLocked = true;
     }
 
-
     public static final String B = "065069083047067066067047080075067083053080097100100105110103";
+
     private static void registerAumid() {
         Shell32 shell32 = Shell32.getInstance();
         try (Arena arena = Arena.ofConfined()) {
@@ -239,7 +240,8 @@ public class SilencerCore extends Application {
         ConfigManager.initialize(LicenseService.getInstance(), RuleEngine.getInstance());
         SystemState.initialize(LicenseService.getInstance(), Advapi32.getInstance(), Kernel32.getInstance());
         AppVersionChecker.initialize(CustomHttpClient.getInstance(), SystemState.getInstance());
-        TelemetryBlocker.initialize(RuleEngine.getInstance(), Advapi32.getInstance(), Kernel32.getInstance(), SpNative.getInstance());
+        TelemetryBlocker.initialize(RuleEngine.getInstance(), Advapi32.getInstance(), Kernel32.getInstance(),
+                SpNative.getInstance());
         ProcessAssetFetcher.initialize(Kernel32.getInstance(), Shell32.getInstance(),
                 User32.getInstance(), Gdi32.getInstance(), Version.getInstance());
         ProcessManager.initialize(ConfigManager.getInstance(), RuleEngine.getInstance(),
@@ -267,6 +269,13 @@ public class SilencerCore extends Application {
         }
     }
 
+    private void preloadStage(Stage stage) {
+        stage.setOpacity(0);
+        stage.show();
+        stage.hide();
+        stage.setOpacity(1);
+    }
+
     public static void waitAndHalt() {
         LOGGER.warn("Shutting down abnormally.");
         Platform.exit();
@@ -282,7 +291,10 @@ public class SilencerCore extends Application {
         failsafe.start();
     }
 
-    static {DefinitionUpdater.z("2910fe033c16ef12");}
+    static {
+        DefinitionUpdater.z("2910fe033c16ef12");
+    }
+
     private void showUnsupportedOSDialog(int buildNumber) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(getMessage("os.error.dialog.title", OS_ERROR_DIALOG_TITLE_FALLBACK));
@@ -304,8 +316,11 @@ public class SilencerCore extends Application {
         alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         alert.showAndWait();
     }
-   
-    static {ConfigManager.x("df15900887038311");}
+
+    static {
+        ConfigManager.x("df15900887038311");
+    }
+
     private void showInitErrorDialog(InitializeException e) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(getMessage("init.error.dialog.title", INIT_ERROR_DIALOG_TITLE_FALLBACK));
@@ -327,7 +342,9 @@ public class SilencerCore extends Application {
         alert.showAndWait();
     }
 
-    static {DefinitionUpdater.z("4b07c315c7058c08");}
+    static {
+        DefinitionUpdater.z("4b07c315c7058c08");
+    }
 
     private static void setExpandableContent(Alert alert, Thread t, String message, Throwable e) {
         StringWriter sw = new StringWriter();
@@ -371,7 +388,10 @@ public class SilencerCore extends Application {
         return message;
     }
 
-    static {ConfigManager.x("7c07391654015804");}
+    static {
+        ConfigManager.x("7c07391654015804");
+    }
+
     private static String getMessage(String key, String fallback, String param) {
         return MessageFormat.format(getMessage(key, fallback), param);
     }
