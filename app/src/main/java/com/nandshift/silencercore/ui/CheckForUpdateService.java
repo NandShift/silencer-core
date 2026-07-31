@@ -51,6 +51,7 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
     private static final CheckForUpdateService INSTANCE = new CheckForUpdateService();
 
     private boolean startedImmediately = false;
+    private boolean isRestarting = false;
 
     private CheckForUpdateService() {
     }
@@ -78,6 +79,7 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
                     Duration.minutes(MiscHelper.getSafeIntProperty(KEY_RULE_UPDATE_SERVICE_PERIOD_MIN, 180)));
             INSTANCE.setOnSucceeded(INSTANCE::succeededEventHandle);
             INSTANCE.setOnFailed(INSTANCE::failedEventHandle);
+            INSTANCE.setOnCancelled(INSTANCE::cancelledEventHandle);
             LOGGER.info("CheckForUpdateService initialized.");
         } catch (Throwable e) {
             throw new InitializeException(CheckForUpdateService.class.getName(), e);
@@ -89,7 +91,9 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
             return;
         startedImmediately = true;
         setDelay(Duration.ZERO);
+        isRestarting = true;
         restart();
+        isRestarting = false;
     }
 
     @Override
@@ -164,10 +168,12 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
                 if (notificationBalloon) {
                     message.append(resource.getString("message.app.update.available"));
                     message.append("\n");
-                    message.append(MessageFormat.format(resource.getString("message.definitions.updated"), result.rules().version));
+                    message.append(MessageFormat.format(resource.getString("message.definitions.updated"),
+                            result.rules().version));
                     errorMsg = false;
                 } else {
-                    message.append(MessageFormat.format(resource.getString("message.definitions.updated"), result.rules().version));
+                    message.append(MessageFormat.format(resource.getString("message.definitions.updated"),
+                            result.rules().version));
                     errorMsg = false;
                 }
             } else if (successDU == null) {
@@ -192,12 +198,14 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
         } else if (successAVC == null) {
             if (successDU != null && successDU) {
                 if (notificationBalloon) {
-                    message.append(MessageFormat.format(resource.getString("message.definitions.updated"), result.rules().version));
+                    message.append(MessageFormat.format(resource.getString("message.definitions.updated"),
+                            result.rules().version));
                     message.append("\n");
                     message.append(resource.getString("message.app.uptodate"));
                     errorMsg = false;
                 } else {
-                    message.append(MessageFormat.format(resource.getString("message.definitions.updated"), result.rules().version));
+                    message.append(MessageFormat.format(resource.getString("message.definitions.updated"),
+                            result.rules().version));
                     errorMsg = false;
                 }
             } else if (successDU == null) {
@@ -209,7 +217,8 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
             }
         } else if (!successAVC) {
             if (successDU != null && successDU) {
-                message.append(MessageFormat.format(resource.getString("message.definitions.updated"), result.rules().version));
+                message.append(MessageFormat.format(resource.getString("message.definitions.updated"),
+                        result.rules().version));
                 errorMsg = false;
             } else if (successDU == null) {
                 message.append(resource.getString("message.app.version.check.failed"));
@@ -222,7 +231,8 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
         if (message.length() > 0) {
             if (notificationBalloon) {
                 windowsSystemTray.showNotification(message.toString(), errorMsg == null || !errorMsg
-                        ? NotifyIconDataInfoFlags.NIIF_INFO : NotifyIconDataInfoFlags.NIIF_ERROR);
+                        ? NotifyIconDataInfoFlags.NIIF_INFO
+                        : NotifyIconDataInfoFlags.NIIF_ERROR);
             } else {
                 windowManager.showStatusMessageOnDashboard(message.toString(), errorMsg);
             }
@@ -246,6 +256,13 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
             windowsSystemTray.showNotification(message, NotifyIconDataInfoFlags.NIIF_ERROR);
         } else {
             windowManager.showStatusMessageOnDashboard(message, true);
+        }
+    }
+
+    private void cancelledEventHandle(WorkerStateEvent event) {
+        LOGGER.debug("The task of CheckForUpdateService cancelled.");
+        if (startedImmediately && !isRestarting) {
+            resetImmediateStart();
         }
     }
 

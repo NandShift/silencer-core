@@ -31,6 +31,7 @@ public class DashboardRefreshService extends ScheduledService<DashboardMetrics> 
     private static final DashboardRefreshService INSTANCE = new DashboardRefreshService();
 
     private boolean startedImmediately = false;
+    private boolean isRestarting = false;
 
     private DashboardRefreshService() {
     }
@@ -60,7 +61,9 @@ public class DashboardRefreshService extends ScheduledService<DashboardMetrics> 
             return;
         startedImmediately = true;
         setDelay(Duration.ZERO);
+        isRestarting = true;
         restart();
+        isRestarting = false;
     }
 
     public void updateRefreshInterval() {
@@ -80,6 +83,7 @@ public class DashboardRefreshService extends ScheduledService<DashboardMetrics> 
         return new Task<>() {
             @Override
             protected DashboardMetrics call() throws Exception {
+                LOGGER.debug("Background DashboardRefreshService is waking up...");
                 MiscHelper.logHeapUsage();
                 return getMetrics();
             }
@@ -88,7 +92,6 @@ public class DashboardRefreshService extends ScheduledService<DashboardMetrics> 
 
     public DashboardMetrics getMetrics() throws Exception {
         try {
-            LOGGER.debug("Background DashboardRefreshService is waking up...");
             return new DashboardMetrics(
                     systemController.isTelemetryBlocked(),
                     systemController.getActiveProcesses(),
@@ -109,5 +112,9 @@ public class DashboardRefreshService extends ScheduledService<DashboardMetrics> 
 
     public boolean isStartedImmediately() {
         return startedImmediately;
+    }
+
+    public boolean isRestarting() {
+        return isRestarting;
     }
 }

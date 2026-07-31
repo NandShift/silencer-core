@@ -480,7 +480,7 @@ public class MainDashboardController extends BaseController {
     private void showAppUpdateOverlay() {
         if (latestRelease == null)
             return;
-        
+
         newAppVersionLabel.setText(latestRelease.tagNameProperty().get());
         appUpdateTitleLabel.setText(latestRelease.nameProperty().get());
         releaseNotesVbox.getChildren().clear();
@@ -754,10 +754,12 @@ public class MainDashboardController extends BaseController {
                             ProcessViewModel process = (ProcessViewModel) getTableRow().getItem();
                             String parentName = process.inheritedFromExeNameProperty().get();
                             if (MiscHelper.isNotEmpty(parentName)) {
-                                String template = resources.getString("maindashboard.processtable.rule.tooltip.inheritedsafe.detailed.text");
+                                String template = resources.getString(
+                                        "maindashboard.processtable.rule.tooltip.inheritedsafe.detailed.text");
                                 tooltip.setText(MessageFormat.format(template, parentName));
-                            } else { 
-                                tooltip.setText(resources.getString("maindashboard.processtable.rule.tooltip.inheritedsafe.text"));
+                            } else {
+                                tooltip.setText(resources
+                                        .getString("maindashboard.processtable.rule.tooltip.inheritedsafe.text"));
                             }
                             setTooltip(tooltip);
                             setGraphic(imageView);
@@ -1202,9 +1204,9 @@ public class MainDashboardController extends BaseController {
 
     private void setUpDashboardRefreshService() {
         refreshService.setOnSucceeded(event -> {
-            if (refreshService.isStartedImmediately()) 
+            if (refreshService.isStartedImmediately())
                 refreshService.resetImmediateStart();
-            
+
             if (disableRefreshService)
                 return;
             if (rowContextMenu != null && rowContextMenu.isShowing()) {
@@ -1217,9 +1219,9 @@ public class MainDashboardController extends BaseController {
         });
 
         refreshService.setOnFailed(event -> {
-            if (refreshService.isStartedImmediately()) 
+            if (refreshService.isStartedImmediately())
                 refreshService.resetImmediateStart();
- 
+
             if (disableRefreshService)
                 return;
             Throwable e = event.getSource().getException();
@@ -1229,6 +1231,12 @@ public class MainDashboardController extends BaseController {
                 LOGGER.error("Dashboard refresh service encountered an error");
             showStatusMessage(resources.getString("maindashboard.bottombar.statuslabel.refreshdashboard.error.text"),
                     true);
+        });
+
+        refreshService.setOnCancelled(event -> {
+            if (refreshService.isStartedImmediately() && !refreshService.isRestarting()) {
+                refreshService.resetImmediateStart();
+            }
         });
     }
 
@@ -1259,7 +1267,8 @@ public class MainDashboardController extends BaseController {
                     .setText(resources.getString("maindashboard.telemetrytoggle.tooltip.disabled.notadmin.text"));
             telemetryToggle.setDisable(true);
             telemetryToggle.setSelected(selected);
-        } else if (RuleEngine.getInstance().getRegistryRules() == null || RuleEngine.getInstance().getRegistryRules().isEmpty()) {
+        } else if (RuleEngine.getInstance().getRegistryRules() == null
+                || RuleEngine.getInstance().getRegistryRules().isEmpty()) {
             telemetryToggleTooltip
                     .setText(resources.getString("maindashboard.telemetrytoggle.tooltip.disabled.norule.text"));
             telemetryToggle.setDisable(true);
