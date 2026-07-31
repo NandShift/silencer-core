@@ -81,6 +81,14 @@ typedef NTSTATUS(WINAPI *PNT_QUERY_SYSTEM_INFORMATION)(
     ULONG SystemInformationLength,
     PULONG ReturnLength);
 
+typedef NTSTATUS(NTAPI *PNT_QUERY_INFORMATION_THREAD)(
+    HANDLE ThreadHandle,
+    ULONG ThreadInformationClass,
+    PVOID ThreadInformation,
+    ULONG ThreadInformationLength,
+    PULONG ReturnLength
+);
+
 static ULONG f_ProcessInfoOffset = 0;
 void EnableDebugPrivilege();
 
@@ -147,18 +155,47 @@ DllExport int FetchAllProcessData(ProcessTransferData *buffer, int maxCapacity)
                                 buffer[processCount].exeName, sizeof(buffer[processCount].exeName) - 1, NULL, NULL);
             buffer[processCount].exeName[sizeof(buffer[processCount].exeName) - 1] = '\0'; // Ensure null-terminated
 
-            // Check Suspended State (Check if ALL threads are waiting/suspended)
+            // Check Suspended State
             SYSTEM_THREAD_INFO_FULL *threads = (SYSTEM_THREAD_INFO_FULL *)((PUCHAR)pProcessInfo + f_ProcessInfoOffset);
-            int suspendedThreads = 0;
+            int waitingThreads = 0;
+            int suspendedReasonThreads = 0;
+
             for (ULONG i = 0; i < pProcessInfo->NumberOfThreads; i++)
             {
-                if (threads[i].ThreadState == 5 && threads[i].WaitReason == 5)
+                if (threads[i].ThreadState == 5) // 5 = Waiting
                 {
-                    suspendedThreads++;
+                    waitingThreads++;
+                    if (threads[i].WaitReason == 5) // 5 = Suspended
+                    {
+                        suspendedReasonThreads++;
+                    }
                 }
             }
 
-            buffer[processCount].isSuspended = (suspendedThreads == pProcessInfo->NumberOfThreads) ? 1 : 0;
+            if (pProcessInfo->NumberOfThreads == 0)
+            {
+                buffer[processCount].suspendStatus = 1;
+            }
+            else if (waitingThreads == pProcessInfo->NumberOfThreads)
+            {
+                if (suspendedReasonThreads == pProcessInfo->NumberOfThreads)
+                {
+                    buffer[processCount].suspendStatus = 1; // Normal Case: explicitly suspended
+                }
+                else if (suspendedReasonThreads > 0)
+                {
+                    buffer[processCount].suspendStatus = 2; // Edge Case: Needs Deep Verification
+                }
+                else
+                {
+                    buffer[processCount].suspendStatus = 0; // Idling/Waiting, but not suspended
+                }
+            }
+            else
+            {
+                buffer[processCount].suspendStatus = 0; // Not all threads are waiting (actively running)
+            }
+
             processCount++;
         }
 
@@ -175,52 +212,86 @@ DllExport BOOL CheckProcessSuspendCount(ULONG pid, PBOOL isSuspended)
 {
     HANDLE hThreadSnap = INVALID_HANDLE_VALUE;
     THREADENTRY32 te32;
-    *isSuspended = 0;
+    *isSuspended = 0; // Default to not suspended
+    BOOL hasThreads = FALSE;
+
+    HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+    if (!ntdll) return FALSE;
+
+    PNT_QUERY_INFORMATION_THREAD NtQueryInformationThread = 
+        (PNT_QUERY_INFORMATION_THREAD)GetProcAddress(ntdll, "NtQueryInformationThread");
+    
+    if (!NtQueryInformationThread) return FALSE;
 
     hThreadSnap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
-    if (hThreadSnap == INVALID_HANDLE_VALUE) {
+    if (hThreadSnap == INVALID_HANDLE_VALUE)
+    {
         return FALSE;
     }
 
     te32.dwSize = sizeof(THREADENTRY32);
 
-    if (Thread32First(hThreadSnap, &te32)) {
-        do {
-            if (te32.th32OwnerProcessID == pid) {
+    if (Thread32First(hThreadSnap, &te32))
+    {
+        *isSuspended = 1; // Assume suspended until proven otherwise
+        do
+        {
+            if (te32.th32OwnerProcessID == pid)
+            {
+                hasThreads = TRUE;
                 
-                HANDLE hThread = OpenThread(THREAD_SUSPEND_RESUME, FALSE, te32.th32ThreadID);
-                if (hThread != NULL) {
-                    DWORD prevCount = SuspendThread(hThread);
+                HANDLE hThread = OpenThread(THREAD_QUERY_LIMITED_INFORMATION, FALSE, te32.th32ThreadID);
+                if (hThread != NULL)
+                {
+                    ULONG suspendCount = 0;
+                    // 35 is the undocumented ThreadSuspendCount class
+                    NTSTATUS status = NtQueryInformationThread(hThread, 35, &suspendCount, sizeof(suspendCount), NULL);
                     
-                    if (prevCount != (DWORD)-1) {
-                        ResumeThread(hThread); 
-
-                        if (prevCount > 0) {
-                            *isSuspended = 1; 
+                    if (status == 0) // STATUS_SUCCESS
+                    {
+                        if (suspendCount == 0)
+                        {
+                            // We found a thread that is actively running.
+                            // The process is NOT fully suspended. Break immediately.
+                            *isSuspended = 0;
                             CloseHandle(hThread);
-                            break;
+                            break; 
                         }
                     }
                     CloseHandle(hThread);
+                }
+                else
+                {
+                    // If we get Access Denied querying a thread (e.g. protected OS threads),
+                    // assume it is running to prevent false-positive freezes.
+                    *isSuspended = 0;
+                    break;
                 }
             }
         } while (Thread32Next(hThreadSnap, &te32));
     }
 
     CloseHandle(hThreadSnap);
-    
-    return TRUE; 
+
+    if (!hasThreads) {
+        *isSuspended = 0;
+    }
+
+    return TRUE;
 }
 
-void EnableDebugPrivilege() {
+void EnableDebugPrivilege()
+{
     HANDLE hToken;
     LUID luid;
     TOKEN_PRIVILEGES tp;
 
     // Open the current process token to adjust privileges
-    if (OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &hToken)) {
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &hToken))
+    {
         // Look up the LUID for the SeDebugPrivilege
-        if (LookupPrivilegeValue(NULL, SE_DEBUG_NAME, &luid)) {
+        if (LookupPrivilegeValue(NULL, SE_DEBUG_NAME, &luid))
+        {
             tp.PrivilegeCount = 1;
             tp.Privileges[0].Luid = luid;
             tp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;

@@ -17,7 +17,7 @@
 typedef struct {
     int pid;
     int parentPid;
-    int isSuspended;       // 1 = Suspended, 0 = Running
+    int suspendStatus;     // 1 = Suspended, 0 = Running, 2 = Mixed wait reasons, requires deep check.
     int numOfThreads;      // Maps to NumberOfThreads
     int sessionId;         // 0 = Service/Driver, >0 User App 
     long long memoryBytes; // Maps to WorkingSetPrivateSize

@@ -70,7 +70,7 @@ public class ProcessManagerTest {
             
             ProcessTransferData.VH_PID.set(buffer, 0L, 0, 1234);
             ProcessTransferData.VH_PARENT_PID.set(buffer, 0L, 0, 1000);
-            ProcessTransferData.VH_IS_SUSPENDED.set(buffer, 0L, 0, 0); 
+            ProcessTransferData.VH_SUSPEND_STATUS.set(buffer, 0L, 0, 0); 
             ProcessTransferData.VH_NUM_OF_THREADS.set(buffer, 0L, 0, 5);
             ProcessTransferData.VH_SESSION_ID.set(buffer, 0L, 0, 1);
             ProcessTransferData.VH_MEMORY_BYTES.set(buffer, 0L, 0, 1024L);

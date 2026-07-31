@@ -57,8 +57,8 @@ public class SpNativeTest {
                 assertTrue(pid >= 0, "PID should be greater than or equal to 0");
                 int ppid = (int) ProcessTransferData.VH_PARENT_PID.get(buffer, 0L, i);
                 assertTrue(pid >= 0, "PID should be greater than or equal to 0");
-                int isSuspended = (int) ProcessTransferData.VH_IS_SUSPENDED.get(buffer, 0L, i);
-                assertTrue(isSuspended == 0 || isSuspended == 1, "isSuspended should be 0 or 1");
+                int suspendStatus = (int) ProcessTransferData.VH_SUSPEND_STATUS.get(buffer, 0L, i);
+                assertTrue(suspendStatus == 0 || suspendStatus == 1 || suspendStatus == 2, "suspendStatus should be 0 , 1 or 2");
                 int numOfThreads = (int) ProcessTransferData.VH_NUM_OF_THREADS.get(buffer, 0L, i);
                 assertTrue(numOfThreads >= 0, "numOfThreads should be greater than or equal to 0");
                 int sessionId = (int) ProcessTransferData.VH_SESSION_ID.get(buffer, 0L, i);
@@ -74,8 +74,8 @@ public class SpNativeTest {
 
                 if (i < 10) {
                     LOGGER.debug(String.format(
-                            "PID: %-6d | PPID: %-6d | Suspended: %d | nThreads: %-5d | sessionID: %d | RAM: %-12d | CreateTime: %-12d | CPU Time: %-12d | EXE: %s",
-                            pid, ppid, isSuspended, numOfThreads, sessionId, memoryBytes, createTime, cpuTime,
+                            "PID: %-6d | PPID: %-6d | SuspendStatus: %d | nThreads: %-5d | sessionID: %d | RAM: %-12d | CreateTime: %-12d | CPU Time: %-12d | EXE: %s",
+                            pid, ppid, suspendStatus, numOfThreads, sessionId, memoryBytes, createTime, cpuTime,
                             exeName));
                 }
             }

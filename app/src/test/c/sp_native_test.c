@@ -30,14 +30,14 @@ int main() {
     int count = FetchAllProcessData(buffer, maxCapacity);
 
     printf("Successfully retrieved %d processes.\n\n", count);
-    printf("%-8s | %-8s | %-9s | %-8s | %-9s | %-14s | %-19s | %-19s | %s\n", "PID", "PPID", "Suspended", "nThreads", "SessionId",  "Private WS (B)", "CreateTime", "CPU Time", "Executable");
+    printf("%-8s | %-8s | %-9s | %-8s | %-9s | %-14s | %-19s | %-19s | %s\n", "PID", "PPID", "SuspendStatus", "nThreads", "SessionId",  "Private WS (B)", "CreateTime", "CPU Time", "Executable");
     printf("-----------------------------------------------------------------------------------------------------------------------------------------------------\n");
 
     for (int i = 0; i < count; i++) {
         printf("%-8d | %-8d | %-9d | %-8d | %-9d | %-14lld | %-19lld | %-19lld | %s\n",
             buffer[i].pid,
             buffer[i].parentPid,
-            buffer[i].isSuspended,
+            buffer[i].suspendStatus,
             buffer[i].numOfThreads,
             buffer[i].sessionId,
             buffer[i].memoryBytes,   

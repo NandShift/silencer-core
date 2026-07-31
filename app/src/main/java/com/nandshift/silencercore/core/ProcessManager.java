@@ -138,7 +138,7 @@ public class ProcessManager {
             for (int i = 0; i < count; i++) {
                 int pid = (int) ProcessTransferData.VH_PID.get(buffer, 0L, i);
                 int ppid = (int) ProcessTransferData.VH_PARENT_PID.get(buffer, 0L, i);
-                boolean isSuspended = (int) ProcessTransferData.VH_IS_SUSPENDED.get(buffer, 0L, i) == 1;
+                int suspendStatus = (int) ProcessTransferData.VH_SUSPEND_STATUS.get(buffer, 0L, i);
                 int numOfThreads = (int) ProcessTransferData.VH_NUM_OF_THREADS.get(buffer, 0L, i);
                 int sessionId = (int) ProcessTransferData.VH_SESSION_ID.get(buffer, 0L, i);
                 long memoryBytes = (long) ProcessTransferData.VH_MEMORY_BYTES.get(buffer, 0L, i);
@@ -146,11 +146,25 @@ public class ProcessManager {
                 long cpuTime = (long) ProcessTransferData.VH_CPU_TIME.get(buffer, 0L, i);
                 String exeName = ProcessTransferData.getExeName(buffer, count, i);
 
+                boolean isSuspended = false;
                 if (ruleEngine.isVbsZeroThreadProcess(exeName)) {
                     isSuspended = false; // overwrites suspended status
                 } else if (numOfThreads == 0) {
                     // exclude zombie processes
                     continue;
+                } else {
+                    if (suspendStatus == 1) {
+                        isSuspended = true; // Normal application, fast path
+                    } else if (suspendStatus == 2) {
+                        // Edge case application (e.g., msedge.exe), deep verify
+                        LOGGER.debug(
+                                "suspendStatus is 2 for PID ({}) ProcessName ({}). So invoking checkProcessSuspendCount...",
+                                pid, exeName);
+                        isSuspended = checkProcessSuspendCount(pid);
+                        LOGGER.debug("checkProcessSuspendCount returned {} for PID ({}) ProcessName ({})", isSuspended,
+                                pid, exeName);
+                    }
+                    // If suspendStatus is zero, then isSuspended = false.
                 }
 
                 ProcessInfo info = new ProcessInfo(pid, ppid, isSuspended, numOfThreads, sessionId,
@@ -235,6 +249,9 @@ public class ProcessManager {
             previousTotalSystemTime = currentTotalSystemTime;
 
             persistState = amnesty();
+        }
+        if (LOGGER.isTraceEnabled()) {
+            LOGGER.trace("Result of refreshProcessList. currenstProcessMap: {}", currentProcessMap);
         }
         return persistState;
     }

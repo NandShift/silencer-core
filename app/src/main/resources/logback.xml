@@ -40,7 +40,10 @@
     <logger name="com.sun.javafx" level="WARN" />
     <logger name="org.kordamp.ikonli" level="WARN" />
 
-    <logger name="com.nandshift.silencercore" level="INFO" />
+    <logger name="com.nandshift.silencercore.core.os.WindowsSystemController" level="INFO" />
+    <logger name="com.nandshift.silencercore.core.ProcessManager" level="INFO" />
+    <logger name="com.nandshift.silencercore.nativeapi.win32" level="INFO" />
+
     <logger name="HeapMonitor" level="OFF" />
 
     <root level="INFO">

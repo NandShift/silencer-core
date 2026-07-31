@@ -21,11 +21,12 @@ app/*.pdb
 # Ignore *.pdb in src/main/c directory
 app/src/main/c/*.pdb
 
-# Ignore .exe .dll .ilk .pdb in src/test/c directory
+# Ignore .exe .dll .ilk .pdb .obj in src/test/c directory
 app/src/test/c/*.exe
 app/src/test/c/*.dll
 app/src/test/c/*.ilk
 app/src/test/c/*.pdb
+app/src/test/c/*.obj
 
 # Ignore .log in app
 app/*.log

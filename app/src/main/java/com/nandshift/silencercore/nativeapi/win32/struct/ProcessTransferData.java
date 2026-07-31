@@ -25,7 +25,7 @@ public class ProcessTransferData {
     public static final MemoryLayout STRUCT = MemoryLayout.structLayout(
             ValueLayout.JAVA_INT.withName("pid"),
             ValueLayout.JAVA_INT.withName("parentPid"),
-            ValueLayout.JAVA_INT.withName("isSuspended"),
+            ValueLayout.JAVA_INT.withName("suspendStatus"),
             ValueLayout.JAVA_INT.withName("numOfThreads"),
             ValueLayout.JAVA_INT.withName("sessionId"),
             MemoryLayout.paddingLayout(4), 
@@ -39,8 +39,8 @@ public class ProcessTransferData {
     public static final VarHandle VH_PID = STRUCT.arrayElementVarHandle(MemoryLayout.PathElement.groupElement("pid"));
     public static final VarHandle VH_PARENT_PID = STRUCT
             .arrayElementVarHandle(MemoryLayout.PathElement.groupElement("parentPid"));
-    public static final VarHandle VH_IS_SUSPENDED = STRUCT
-            .arrayElementVarHandle(MemoryLayout.PathElement.groupElement("isSuspended"));
+    public static final VarHandle VH_SUSPEND_STATUS = STRUCT
+            .arrayElementVarHandle(MemoryLayout.PathElement.groupElement("suspendStatus"));
     public static final VarHandle VH_NUM_OF_THREADS = STRUCT
             .arrayElementVarHandle(MemoryLayout.PathElement.groupElement("numOfThreads"));
     public static final VarHandle VH_SESSION_ID = STRUCT
