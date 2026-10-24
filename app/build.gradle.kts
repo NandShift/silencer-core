@@ -259,3 +259,9 @@ tasks.named("jpackage") {
         }
     }
 }
+
+tasks.register("printVersion") {
+    doLast {
+        println(project.version)
+    }
+}
