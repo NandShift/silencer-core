@@ -30,6 +30,7 @@ import com.nandshift.silencercore.nativeapi.win32.Win32Const.NotifyIconDataInfoF
 import com.nandshift.silencercore.ui.models.CheckForUpdateResult;
 import com.nandshift.silencercore.ui.models.LatestRelease;
 
+import javafx.application.Platform;
 import javafx.concurrent.ScheduledService;
 import javafx.concurrent.Task;
 import javafx.concurrent.WorkerStateEvent;
@@ -50,7 +51,7 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
 
     private static final CheckForUpdateService INSTANCE = new CheckForUpdateService();
 
-    private boolean startedImmediately = false;
+    private boolean isStartedImmediately = false;
     private boolean isRestarting = false;
 
     private CheckForUpdateService() {
@@ -87,13 +88,23 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
     }
 
     public void startImmediately() {
-        if (startedImmediately)
+        if (!Platform.isFxApplicationThread()) {
+            Platform.runLater(() -> startImmediately());
             return;
-        startedImmediately = true;
-        setDelay(Duration.ZERO);
-        isRestarting = true;
-        restart();
-        isRestarting = false;
+        }
+        if (isStartedImmediately)
+            return;
+        try {
+            isStartedImmediately = true;
+            setDelay(Duration.ZERO);
+            isRestarting = true;
+            restart();
+        } catch (Throwable t) {
+            LOGGER.error("Failed to start CheckForUpdateService immediately.", t);
+            resetImmediateStart();
+        } finally {
+            isRestarting = false;
+        }
     }
 
     @Override
@@ -120,7 +131,7 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
     private void succeededEventHandle(WorkerStateEvent event) {
         LOGGER.debug("The task of CheckForUpdateService succeeded.");
         boolean userAction = false;
-        if (startedImmediately) {
+        if (isStartedImmediately) {
             resetImmediateStart();
             userAction = true;
         }
@@ -242,7 +253,7 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
     private void failedEventHandle(WorkerStateEvent event) {
         LOGGER.debug("The task of CheckForUpdateService failed.");
         boolean userAction = false;
-        if (startedImmediately) {
+        if (isStartedImmediately) {
             resetImmediateStart();
             userAction = true;
         }
@@ -261,14 +272,14 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
 
     private void cancelledEventHandle(WorkerStateEvent event) {
         LOGGER.debug("The task of CheckForUpdateService cancelled.");
-        if (startedImmediately && !isRestarting) {
+        if (isStartedImmediately && !isRestarting) {
             resetImmediateStart();
         }
     }
 
     private void resetImmediateStart() {
         setDelay(Duration.minutes(MiscHelper.getSafeIntProperty(KEY_RULE_UPDATE_SERVICE_PERIOD_MIN, 180)));
-        startedImmediately = false;
+        isStartedImmediately = false;
     }
 
     private LatestRelease convert(LatestReleaseDto dto) {

@@ -18,6 +18,7 @@ import com.nandshift.silencercore.exceptions.InitializeException;
 import com.nandshift.silencercore.helper.MiscHelper;
 import com.nandshift.silencercore.ui.models.DashboardMetrics;
 
+import javafx.application.Platform;
 import javafx.concurrent.ScheduledService;
 import javafx.concurrent.Task;
 import javafx.util.Duration;
@@ -30,7 +31,7 @@ public class DashboardRefreshService extends ScheduledService<DashboardMetrics> 
 
     private static final DashboardRefreshService INSTANCE = new DashboardRefreshService();
 
-    private boolean startedImmediately = false;
+    private boolean isStartedImmediately = false;
     private boolean isRestarting = false;
 
     private DashboardRefreshService() {
@@ -57,13 +58,23 @@ public class DashboardRefreshService extends ScheduledService<DashboardMetrics> 
     }
 
     public void startImmediately() {
-        if (startedImmediately)
+        if (!Platform.isFxApplicationThread()) {
+            Platform.runLater(this::startImmediately);
             return;
-        startedImmediately = true;
-        setDelay(Duration.ZERO);
-        isRestarting = true;
-        restart();
-        isRestarting = false;
+        }
+        if (isStartedImmediately)
+            return;
+        try {
+            isStartedImmediately = true;
+            setDelay(Duration.ZERO);
+            isRestarting = true;
+            restart();
+        } catch (Throwable t) {
+            LOGGER.error("Failed to start DashboardRefreshService immediately.", t);
+            resetImmediateStart();
+        } finally {
+            isRestarting = false;
+        }
     }
 
     public void updateRefreshInterval() {
@@ -107,11 +118,11 @@ public class DashboardRefreshService extends ScheduledService<DashboardMetrics> 
 
     public void resetImmediateStart() {
         setDelay(Duration.millis(configManager.getDashboardRefreshInterval()));
-        startedImmediately = false;
+        isStartedImmediately = false;
     }
 
     public boolean isStartedImmediately() {
-        return startedImmediately;
+        return isStartedImmediately;
     }
 
     public boolean isRestarting() {
