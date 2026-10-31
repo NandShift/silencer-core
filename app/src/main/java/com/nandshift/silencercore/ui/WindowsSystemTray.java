@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.slf4j.Logger;
@@ -68,10 +69,7 @@ public class WindowsSystemTray {
             ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG,
             ValueLayout.JAVA_LONG);
     private static final String KEY_SILENCERCORE_SUPPORT_URL = "silencercore.support.url";
-    private static final int TASKBAR_MAX_WAIT_COUNT = 30;
-    private static final long TASKBAR_WAIT_MILLIS = 500L;
-    private static final int ICON_ADDITION_MAX_RETRIES = 10;
-    private static final long ICON_ADDITION_RETRY_DELAY_MILLIS = 500L;
+    private static final long BACKGROUND_ICON_RETRY_MILLIS = 2000L;
 
     private Kernel32 kernel32;
     private User32 user32;
@@ -79,6 +77,8 @@ public class WindowsSystemTray {
 
     private Thread trayThread;
     private volatile boolean isRunning = false;
+    private final AtomicBoolean isIconAdded = new AtomicBoolean(false);
+    private final AtomicBoolean isRetryWorkerRunning = new AtomicBoolean(false);
 
     private MemorySegment hWnd;
     private MemorySegment hIcon;
@@ -150,6 +150,7 @@ public class WindowsSystemTray {
 
     private void process() {
         isRunning = true;
+        isIconAdded.set(false);
         Arena arena = Arena.ofConfined();
         MemorySegment hInstance = null;
         MemorySegment lpszClassName = null;
@@ -158,17 +159,8 @@ public class WindowsSystemTray {
         try {
             LOGGER.info("Starting Windows System Tray Process...");
 
-            // 0. Register the TaskbarCreated message
-            MemorySegment taskbarMsgName = arena.allocateFrom(Win32Const.WM_TASKBAR_CREATED, StandardCharsets.UTF_16LE);
-            taskbarCreatedMsgId = user32.registerWindowMessageW(taskbarMsgName);
-            if (taskbarCreatedMsgId == 0) {
-                int lastError = user32.getLastError();
-                String message = MiscHelper.getErrorMessage(lastError, kernel32);
-                LOGGER.error("RegisterWindowMessageW failed with error code: {} - {}", lastError, message);
-                throw new WindowsSystemTrayException(
-                        "RegisterWindowMessageW failed with error code: " + lastError + " - "
-                                + message);
-            }
+            // 0. Register custom window message
+            registerWindowMessage(arena);
 
             // 1. Register Class (RegisterClassExW)
             hInstance = kernel32.getModuleHandleW(MemorySegment.NULL);
@@ -209,14 +201,23 @@ public class WindowsSystemTray {
                         + message);
             }
 
-            // 3. Add Tray Icon (Shell_NotifyIconW)
-            addTrayIcon(nid, arena);
+            // 3. Load Tray Icon & Prepare NotifyIconDataW
+            loadTrayIcon(arena);
+            nid = createNotifyIconData(arena, hIcon, hWnd);
 
-            // 4. Allocate the MSG struct
+            // 4. Try adding Tray Icon now; if Taskbar is delayed (e.g., Windows post-login wizard), retry in background
+            if (tryAddTrayIcon(nid, arena)) {
+                isIconAdded.set(true);
+                LOGGER.info("System tray icon is added.");
+            } else {
+                LOGGER.info("Taskbar is not ready yet. Waiting for TaskbarCreated or background retry...");
+                startBackgroundIconRetry();
+            }
+
+            // 5. Allocate the MSG struct & enter Message Loop immediately
             MemorySegment msg = arena.allocate(Msg.STRUCT);
 
-            LOGGER.info("Windows System Tray is ready.");
-            // 5. The Message Loop
+            LOGGER.info("Windows System Tray message loop is running.");
             while (isRunning && user32.getMessageW(msg, MemorySegment.NULL, 0, 0) > 0) {
                 user32.translateMessage(msg);
                 user32.dispatchMessageW(msg);
@@ -229,17 +230,31 @@ public class WindowsSystemTray {
             throw new RuntimeException(e);
         } finally {
             // 6. Cleanup (Shell_NotifyIconW DELETE, DestroyWindow, UnregisterClass)
+            isRunning = false;
             shell32.removeIconSilently(nid);
             user32.destroyIconSilently(hIcon);
             user32.destroyWindowSilently(hWnd);
             user32.unregisterClassWSilently(lpszClassName, hInstance);
-            isRunning = false;
             arena.close();
         }
     }
 
-    private void addTrayIcon(MemorySegment nid, Arena arena) throws Throwable {
-        // Load icon
+    private void registerWindowMessage(Arena arena) throws Throwable {
+        // Register the TaskbarCreated message
+        MemorySegment taskbarMsgName = arena.allocateFrom(Win32Const.WM_TASKBAR_CREATED, StandardCharsets.UTF_16LE);
+        taskbarCreatedMsgId = user32.registerWindowMessageW(taskbarMsgName);
+        if (taskbarCreatedMsgId == 0) {
+            int lastError = user32.getLastError();
+            String message = MiscHelper.getErrorMessage(lastError, kernel32);
+            LOGGER.error("RegisterWindowMessageW failed with error code: {} - {}. MessageName: {}", lastError,
+                    message, Win32Const.WM_TASKBAR_CREATED);
+            throw new WindowsSystemTrayException(
+                    "RegisterWindowMessageW failed with error code: " + lastError + " - "
+                            + message + ". MessageName: " + Win32Const.WM_TASKBAR_CREATED);
+        }
+    }
+
+    private void loadTrayIcon(Arena arena) throws Throwable {
         MemorySegment iconName = arena.allocateFrom(extractIconToTemp(SP_TITLE_ICON_PATH).toString(),
                 StandardCharsets.UTF_16LE);
         hIcon = user32.loadImageW(MemorySegment.NULL, iconName, Win32Const.LoadImageTypes.IMAGE_ICON,
@@ -251,70 +266,65 @@ public class WindowsSystemTray {
             throw new WindowsSystemTrayException("LoadImageW failed with error code: " + lastError + " - "
                     + message);
         }
+    }
 
-        nid = createNotifyIconData(arena, hIcon, hWnd);
-
-        // Wait for the Taskbar window to actually exist
-        MemorySegment trayClassName = arena.allocateFrom("Shell_TrayWnd", StandardCharsets.UTF_16LE);
-        MemorySegment trayHwnd = null;
-        int shellWaitCount = 0;
-        while (shellWaitCount < TASKBAR_MAX_WAIT_COUNT) {
-            trayHwnd = user32.findWindowW(trayClassName, MemorySegment.NULL);
-
-            if (trayHwnd != null && !MemorySegment.NULL.equals(trayHwnd)) {
-                LOGGER.info("Taskbar (Shell_TrayWnd) detected.");
-                break;
+    private boolean tryAddTrayIcon(MemorySegment nid, Arena arena) {
+        try {
+            MemorySegment trayClassName = arena.allocateFrom("Shell_TrayWnd", StandardCharsets.UTF_16LE);
+            MemorySegment trayHwnd = user32.findWindowW(trayClassName, MemorySegment.NULL);
+            if (trayHwnd == null || MemorySegment.NULL.equals(trayHwnd)) {
+                return false;
             }
-
-            LOGGER.debug("Waiting for Windows Explorer shell to start...");
-            try {
-                Thread.sleep(TASKBAR_WAIT_MILLIS);
-            } catch (InterruptedException ie) {
-                LOGGER.warn("Thread sleep is interrputed.", ie);
-                Thread.currentThread().interrupt();
-                break;
-            }
-            shellWaitCount++;
-        }
-
-        if (trayHwnd == null || MemorySegment.NULL.equals(trayHwnd)) {
-            throw new WindowsSystemTrayException("Taskbar did not load within the expected time frame.");
-        }
-
-        // Add icon to the System tray
-        boolean iconAdded = false;
-        int retryCount = 0;
-        while (!iconAdded && retryCount <= ICON_ADDITION_MAX_RETRIES) {
             if (shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD)) {
-                iconAdded = true;
-            } else {
-                LOGGER.warn(
-                        "ShellNotifyIcon (NIM_ADD) failed. Retrying in {} ms (Attempt {}/{})",
-                        ICON_ADDITION_RETRY_DELAY_MILLIS, retryCount + 1,
-                        ICON_ADDITION_MAX_RETRIES);
-                try {
-                    Thread.sleep(ICON_ADDITION_RETRY_DELAY_MILLIS);
-                } catch (InterruptedException ie) {
-                    LOGGER.warn("Thread sleep is interrputed.", ie);
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-                retryCount++;
+                return true;
             }
+            // If the icon was already registered (e.g., race with TaskbarCreated), NIM_MODIFY will succeed
+            return shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_MODIFY);
+        } catch (Throwable t) {
+            LOGGER.debug("tryAddTrayIcon encountered an error: {}", t.getMessage());
+            return false;
         }
-        if (iconAdded) {
-            LOGGER.info("System tray icon is added.");
-        } else {
-            LOGGER.error("ShellNotifyIcon (NIM_ADD) permanently failed.");
-            throw new WindowsSystemTrayException(
-                    "ShellNotifyIcon (NIM_ADD) failed after " + ICON_ADDITION_MAX_RETRIES + " retries.");
+    }
+
+    private void startBackgroundIconRetry() {
+        if (!isRetryWorkerRunning.compareAndSet(false, true)) {
+            return;
         }
+        Thread retryThread = new Thread(() -> {
+            try {
+                while (isRunning && !isIconAdded.get()) {
+                    try {
+                        Thread.sleep(BACKGROUND_ICON_RETRY_MILLIS);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                    if (!isRunning || isIconAdded.get()) {
+                        break;
+                    }
+                    try (Arena retryArena = Arena.ofConfined()) {
+                        MemorySegment retryNid = createNotifyIconData(retryArena, hIcon, hWnd);
+                        if (tryAddTrayIcon(retryNid, retryArena)) {
+                            isIconAdded.set(true);
+                            LOGGER.info("System tray icon added successfully after taskbar became ready.");
+                            break;
+                        }
+                    } catch (Throwable t) {
+                        LOGGER.debug("Background tray icon retry failed: {}", t.getMessage());
+                    }
+                }
+            } finally {
+                isRetryWorkerRunning.set(false);
+            }
+        }, "NandShift-SilencerCore-TrayRetry");
+        retryThread.setDaemon(true);
+        retryThread.start();
     }
 
     public long wndProc(MemorySegment hwnd, int uMsg, long wParam, long lParam) {
         try {
             if (taskbarCreatedMsgId != 0 && uMsg == taskbarCreatedMsgId) {
-                LOGGER.info("Explorer restart detected (TaskbarCreated). Restoring system tray icon...");
+                LOGGER.info("TaskbarCreated broadcast received. Restoring system tray icon...");
                 restoreTrayIcon();
                 return 0;
             }
@@ -380,31 +390,39 @@ public class WindowsSystemTray {
         }
     }
 
-    private void restoreTrayIcon() throws Throwable {
-        if (!isRunning || hWnd == null || MemorySegment.NULL.equals(hWnd) || hIcon == null || MemorySegment.NULL
-                .equals(hIcon)) {
-            throw new RuntimeException("Could not restore tray icon because necessary objects are dead.");
+    private void restoreTrayIcon() {
+        if (!isRunning || hWnd == null || MemorySegment.NULL.equals(hWnd) || hIcon == null
+                || MemorySegment.NULL.equals(hIcon)) {
+            LOGGER.warn("Cannot restore tray icon because tray resources are not initialized.");
+            return;
         }
 
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment nid = createNotifyIconData(arena, hIcon, hWnd);
 
-            if (!shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_ADD)) {
-                LOGGER.error("Failed to restore system tray icon. ShellNotifyIcon (NIM_ADD) returned error.");
-            } else {
+            if (tryAddTrayIcon(nid, arena)) {
+                isIconAdded.set(true);
                 LOGGER.info("System tray icon restored successfully.");
+            } else {
+                isIconAdded.set(false);
+                LOGGER.warn("ShellNotifyIcon (NIM_ADD) not ready on TaskbarCreated; starting background retry.");
+                startBackgroundIconRetry();
             }
         } catch (Throwable e) {
-            LOGGER.error("Exception thrown while restoring tray icon.");
-            throw e;
+            LOGGER.error("Exception thrown while restoring tray icon.", e);
+            isIconAdded.set(false);
+            startBackgroundIconRetry();
         }
     }
 
     private void updateTooltip(String newTooltip) throws Throwable {
-        // Ensure the tray is actually running and we have the window handle
         if (!isRunning || hWnd == null || MemorySegment.NULL.equals(hWnd)) {
             LOGGER.warn("Cannot update tooltip: System tray is not running.");
-            throw new IllegalStateException("System tray is not running.");
+            return;
+        }
+        if (!isIconAdded.get()) {
+            LOGGER.debug("Skipping tooltip update because tray icon is not added yet.");
+            return;
         }
 
         try (Arena arena = Arena.ofConfined()) {
@@ -417,9 +435,12 @@ public class WindowsSystemTray {
             NotifyIconDataW.setSzTip(nid, newTooltip);
 
             if (!shell32.shellNotifyIconW(nid, Win32Const.ShellNotifyIconFlags.NIM_MODIFY)) {
-                LOGGER.error("ShellNotifyIcon (NIM_MODIFY) failed.");
-                throw new WindowsSystemTrayException("ShellNotifyIcon (NIM_MODIFY) failed.");
+                LOGGER.warn("ShellNotifyIcon (NIM_MODIFY) failed while updating tooltip; scheduling icon restore.");
+                isIconAdded.set(false);
+                startBackgroundIconRetry();
             }
+        } catch (Throwable t) {
+            LOGGER.warn("Failed to update system tray tooltip.", t);
         }
     }
 
@@ -611,7 +632,7 @@ public class WindowsSystemTray {
         LOGGER.debug("Tray: reset window size and position clicked");
         WindowManager.getInstance().resetWindowSizeAndPosition();
     }
-    
+
     private void helpEventHandle(ActionEvent event) {
         LOGGER.debug("Tray: Help clicked");
         Platform.runLater(() -> anchorStage.hide());
