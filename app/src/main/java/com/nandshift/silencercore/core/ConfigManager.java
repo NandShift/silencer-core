@@ -73,12 +73,13 @@ public class ConfigManager {
     private static final String KEY_DEFAULT_DASHBOARD_REFRESH_INTERVAL = "default.dashboard.refresh.interval";
     private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL = 2000;
     private static final String KEY_DEFAULT_AUTO_FREEZE_ON_TARGET = "default.auto.freeze.on.target";
+    private static final String KEY_DEFAULT_CONTEXT_PROFILES_ENABLED = "default.context.profiles.enabled";
     private static final String KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL = "default.autofreeze.monitoring.interval";
     private static final int DEFAULT_AUTOFREEZE_MONITORING_INTERVAL = 15;
     private static final String KEY_DEFAULT_AUTOFREEZE_STARTUP_DELAY = "default.autofreeze.startup.delay";
     private static final int DEFAULT_AUTOFREEZE_STARTUP_DELAY = 30;
-    private static final String KEY_DEFAULT_RAM_DROP_DELAY = "default.ram.drop.delay";
-    private static final int DEFAULT_RAM_DROP_DELAY = 60;
+    private static final String KEY_DEFAULT_AUTO_RAM_DROP_DELAY = "default.auto.ram.drop.delay";
+    private static final int DEFAULT_AUTO_RAM_DROP_DELAY = 60;
 
     private static final String KEY_DEFAULT_AUTO_RAM_DROP = "default.auto.ram.drop";
     private static final String KEY_DEFAULT_RESUME_INCL_TELEMETRY = "default.resume.incl.telemetry";
@@ -125,10 +126,11 @@ public class ConfigManager {
     private boolean autoStart;
     private int dashboardRefreshInterval;
     private boolean autoFreezeOnTarget; // pro
+    private boolean contextProfilesEnabled; // pro
     private int autoFreezeMonitoringInterval; // pro
     private int autoFreezeStartupDelay; // pro
     private boolean autoRamDrop; // pro
-    private int ramDropDelaySeconds; // pro
+    private int autoRamDropDelaySeconds; // pro
     private boolean panicResumeInclTelemetry; // pro
     private boolean panicResumeInclTarget; // pro
     private ExitBehavior exitBehavior; // pro
@@ -233,13 +235,14 @@ public class ConfigManager {
         this.dashboardRefreshInterval = MiscHelper.getSafeIntProperty(KEY_DEFAULT_DASHBOARD_REFRESH_INTERVAL,
                 DEFAULT_DASHBOARD_REFRESH_INTERVAL);
         this.autoFreezeOnTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_FREEZE_ON_TARGET));
+        this.contextProfilesEnabled = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_CONTEXT_PROFILES_ENABLED));
         this.autoFreezeMonitoringInterval = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL,
                 DEFAULT_AUTOFREEZE_MONITORING_INTERVAL);
         this.autoFreezeStartupDelay = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_STARTUP_DELAY,
                 DEFAULT_AUTOFREEZE_STARTUP_DELAY);
         this.autoRamDrop = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_RAM_DROP));
-        this.ramDropDelaySeconds = MiscHelper.getSafeIntProperty(KEY_DEFAULT_RAM_DROP_DELAY,
-                DEFAULT_RAM_DROP_DELAY);
+        this.autoRamDropDelaySeconds = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTO_RAM_DROP_DELAY,
+                DEFAULT_AUTO_RAM_DROP_DELAY);
         this.panicResumeInclTelemetry = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_RESUME_INCL_TELEMETRY));
         this.panicResumeInclTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_RESUME_INCL_TARGET));
         this.exitBehavior = MiscHelper.getEnumFromString(ExitBehavior.class,
@@ -311,11 +314,12 @@ public class ConfigManager {
                 this.autoStart = dto.isAutoStart();
                 this.dashboardRefreshInterval = validateDashboardRefreshInterval(dto.getDashboardRefreshInterval());
                 this.autoFreezeOnTarget = dto.isAutoFreezeOnTarget();
+                this.contextProfilesEnabled = dto.isContextProfilesEnabled();
                 this.autoFreezeMonitoringInterval = validateAutoFreezeMonitoringInterval(
                         dto.getAutoFreezeMonitoringInterval());
                 this.autoFreezeStartupDelay = validateAutoFreezeStartupDelay(dto.getAutoFreezeStartupDelay());
                 this.autoRamDrop = dto.isAutoRamDrop();
-                this.ramDropDelaySeconds = validateRamDropDelaySeconds(dto.getRamDropDelaySeconds());
+                this.autoRamDropDelaySeconds = validateRamDropDelaySeconds(dto.getAutoRamDropDelaySeconds());
                 this.panicResumeInclTelemetry = dto.isPanicResumeInclTelemetry();
                 this.panicResumeInclTarget = dto.isPanicResumeInclTarget();
                 this.exitBehavior = MiscHelper.getEnumFromString(ExitBehavior.class, dto.getExitBehavior(),
@@ -367,10 +371,11 @@ public class ConfigManager {
         dto.setAutoStart(this.autoStart);
         dto.setDashboardRefreshInterval(this.dashboardRefreshInterval);
         dto.setAutoFreezeOnTarget(this.autoFreezeOnTarget);
+        dto.setContextProfilesEnabled(this.contextProfilesEnabled);
         dto.setAutoFreezeMonitoringInterval(this.autoFreezeMonitoringInterval);
         dto.setAutoFreezeStartupDelay(this.autoFreezeStartupDelay);
         dto.setAutoRamDrop(this.autoRamDrop);
-        dto.setRamDropDelaySeconds(this.ramDropDelaySeconds);
+        dto.setAutoRamDropDelaySeconds(this.autoRamDropDelaySeconds);
         dto.setPanicResumeInclTelemetry(this.panicResumeInclTelemetry);
         dto.setPanicResumeInclTarget(this.panicResumeInclTarget);
         dto.setExitBehavior(this.exitBehavior.name());
@@ -462,12 +467,13 @@ public class ConfigManager {
     public void resetProTierConfig() {
         this.theme = MiscHelper.getEnumFromString(Theme.class, properties.getString(KEY_DEFAULT_THEME), DEFAULT_THEME);
         this.autoFreezeOnTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_FREEZE_ON_TARGET));
+        this.contextProfilesEnabled = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_CONTEXT_PROFILES_ENABLED));
         this.autoFreezeMonitoringInterval = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL,
                 DEFAULT_AUTOFREEZE_MONITORING_INTERVAL);
         this.autoFreezeStartupDelay = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_STARTUP_DELAY,
                 DEFAULT_AUTOFREEZE_STARTUP_DELAY);
         this.autoRamDrop = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_RAM_DROP));
-        this.ramDropDelaySeconds = MiscHelper.getSafeIntProperty(KEY_DEFAULT_RAM_DROP_DELAY, DEFAULT_RAM_DROP_DELAY);
+        this.autoRamDropDelaySeconds = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTO_RAM_DROP_DELAY, DEFAULT_AUTO_RAM_DROP_DELAY);
         this.panicResumeInclTelemetry = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_RESUME_INCL_TELEMETRY));
         this.panicResumeInclTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_RESUME_INCL_TARGET));
         this.exitBehavior = MiscHelper.getEnumFromString(ExitBehavior.class,
@@ -553,6 +559,10 @@ public class ConfigManager {
                 dto.setAutoFreezeOnTarget(config.getAutoFreezeOnTarget());
             else
                 dto.setAutoFreezeOnTarget(this.autoFreezeOnTarget);
+            if (config.getContextProfilesEnabled() != null)
+                dto.setContextProfilesEnabled(config.getContextProfilesEnabled());
+            else
+                dto.setContextProfilesEnabled(this.contextProfilesEnabled);
             if (config.getAutoFreezeMonitoringInterval() != null)
                 dto.setAutoFreezeMonitoringInterval(config.getAutoFreezeMonitoringInterval());
             else
@@ -565,10 +575,10 @@ public class ConfigManager {
                 dto.setAutoRamDrop(config.getAutoRamDrop());
             else
                 dto.setAutoRamDrop(this.autoRamDrop);
-            if (config.getRamDropDelaySeconds() != null)
-                dto.setRamDropDelaySeconds(config.getRamDropDelaySeconds());
+            if (config.getAutoRamDropDelaySeconds() != null)
+                dto.setAutoRamDropDelaySeconds(config.getAutoRamDropDelaySeconds());
             else
-                dto.setRamDropDelaySeconds(this.ramDropDelaySeconds);
+                dto.setAutoRamDropDelaySeconds(this.autoRamDropDelaySeconds);
             if (config.getPanicResumeInclTelemetry() != null)
                 dto.setPanicResumeInclTelemetry(config.getPanicResumeInclTelemetry());
             else
@@ -622,14 +632,16 @@ public class ConfigManager {
                     this.dashboardRefreshInterval = config.getDashboardRefreshInterval();
                 if (config.getAutoFreezeOnTarget() != null)
                     this.autoFreezeOnTarget = config.getAutoFreezeOnTarget();
+                if (config.getContextProfilesEnabled() != null)
+                    this.contextProfilesEnabled = config.getContextProfilesEnabled();
                 if (config.getAutoFreezeMonitoringInterval() != null)
                     this.autoFreezeMonitoringInterval = config.getAutoFreezeMonitoringInterval();
                 if (config.getAutoFreezeStartupDelay() != null)
                     this.autoFreezeStartupDelay = config.getAutoFreezeStartupDelay();
                 if (config.getAutoRamDrop() != null)
                     this.autoRamDrop = config.getAutoRamDrop();
-                if (config.getRamDropDelaySeconds() != null)
-                    this.ramDropDelaySeconds = config.getRamDropDelaySeconds();
+                if (config.getAutoRamDropDelaySeconds() != null)
+                    this.autoRamDropDelaySeconds = config.getAutoRamDropDelaySeconds();
                 if (config.getPanicResumeInclTelemetry() != null)
                     this.panicResumeInclTelemetry = config.getPanicResumeInclTelemetry();
                 if (config.getPanicResumeInclTarget() != null)
@@ -725,8 +737,8 @@ public class ConfigManager {
         if (value >= min && value <= max) {
             return value;
         } else {
-            return MiscHelper.getSafeIntProperty(KEY_DEFAULT_RAM_DROP_DELAY,
-                    DEFAULT_RAM_DROP_DELAY);
+            return MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTO_RAM_DROP_DELAY,
+                    DEFAULT_AUTO_RAM_DROP_DELAY);
         }
     }
     
@@ -809,6 +821,10 @@ public class ConfigManager {
         return autoFreezeOnTarget;
     }
 
+    public boolean isContextProfilesEnabled() {
+        return contextProfilesEnabled;
+    }
+
     public int getAutoFreezeMonitoringInterval() {
         return autoFreezeMonitoringInterval;
     }
@@ -821,8 +837,8 @@ public class ConfigManager {
         return autoRamDrop;
     }
 
-    public int getRamDropDelaySeconds() {
-        return ramDropDelaySeconds;
+    public int getAutoRamDropDelaySeconds() {
+        return autoRamDropDelaySeconds;
     }
 
     public boolean isPanicResumeInclTelemetry() {

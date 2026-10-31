@@ -17,10 +17,11 @@ public class Config {
     private Boolean autoStart;
     private Integer dashboardRefreshInterval;
     private Boolean autoFreezeOnTarget; // pro
+    private Boolean contextProfilesEnabled; // pro
     private Integer autoFreezeMonitoringInterval; // pro
     private Integer autoFreezeStartupDelay; // pro
     private Boolean autoRamDrop; // pro
-    private Integer ramDropDelaySeconds; // pro
+    private Integer autoRamDropDelaySeconds; // pro
     private Boolean panicResumeInclTelemetry; // pro
     private Boolean panicResumeInclTarget; // pro
     private ExitBehavior exitBehavior; // pro
@@ -75,6 +76,14 @@ public class Config {
         this.autoFreezeOnTarget = autoFreezeOnTarget;
     }
 
+    public Boolean getContextProfilesEnabled() {
+        return contextProfilesEnabled;
+    }
+
+    public void setContextProfilesEnabled(Boolean contextProfilesEnabled) {
+        this.contextProfilesEnabled = contextProfilesEnabled;
+    }
+
     public Integer getAutoFreezeMonitoringInterval() {
         return autoFreezeMonitoringInterval;
     }
@@ -99,12 +108,12 @@ public class Config {
         this.autoRamDrop = autoRamDrop;
     }
 
-    public Integer getRamDropDelaySeconds() {
-        return ramDropDelaySeconds;
+    public Integer getAutoRamDropDelaySeconds() {
+        return autoRamDropDelaySeconds;
     }
 
-    public void setRamDropDelaySeconds(Integer ramDropDelaySeconds) {
-        this.ramDropDelaySeconds = ramDropDelaySeconds;
+    public void setAutoRamDropDelaySeconds(Integer ramDropDelaySeconds) {
+        this.autoRamDropDelaySeconds = ramDropDelaySeconds;
     }
 
     public Boolean getPanicResumeInclTelemetry() {

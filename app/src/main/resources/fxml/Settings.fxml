@@ -63,10 +63,10 @@
                                 <Insets top="20" right="20" bottom="20" left="20"/>
                             </padding>
 
-                            <Label text="%settings.section.general.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <Label text="%settings.section.general.text" styleClass="general-section-head" />
                             <GridPane hgap="15" vgap="10">
                                 <columnConstraints>
-                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints prefWidth="450" />
                                     <ColumnConstraints hgrow="ALWAYS" />
                                 </columnConstraints>
                                 
@@ -80,80 +80,158 @@
                                 <ComboBox fx:id="languageComboBox" prefWidth="200" GridPane.rowIndex="1" GridPane.columnIndex="1" />
 
                                 <Label text="%settings.general.autostart.label.text" GridPane.rowIndex="2" GridPane.columnIndex="0" />
-                                <CheckBox fx:id="autoStartToggle" styleClass="toggle-switch" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                                <CheckBox fx:id="autoStartToggle" GridPane.rowIndex="2" GridPane.columnIndex="1" />
 
                                 <Label text="%settings.general.dashboardrefreshinterval.label.text" GridPane.rowIndex="3" GridPane.columnIndex="0" />
                                 <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="3" GridPane.columnIndex="1">
                                     <Slider fx:id="dashboardRefreshSlider" showTickMarks="true" prefWidth="200" />
                                     <Label fx:id="dashboardRefreshValueLabel" style="-fx-font-family: monospace;" />
                                 </HBox>
-
                             </GridPane>
 
                             <Separator />
 
-                            <Label text="%settings.section.automation.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <Label text="%settings.section.autofreeze.text" styleClass="general-section-head" />
                             <GridPane hgap="15" vgap="10">
                                 <columnConstraints>
-                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints prefWidth="450" />
                                     <ColumnConstraints hgrow="ALWAYS" />
                                 </columnConstraints>
 
                                 <HBox GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
-                                    <Label text="%settings.automation.freezeontarget.label.text"/>
+                                    <Label text="%settings.autofreeze.enabled.label.text"/>
                                     <FontIcon fx:id="autoFreezeLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
                                 </HBox>
-                                <CheckBox fx:id="autoFreezeToggle" styleClass="toggle-switch" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                                <CheckBox fx:id="autoFreezeToggle" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                                
+                                <HBox GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.contextprofiles.master.enabled.text"/>
+                                    <FontIcon fx:id="contextProfilesMasterLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <CheckBox fx:id="contextProfilesMasterToggle" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+
+                                <HBox GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.autofreeze.monitoringinterval.label.text" />
+                                    <FontIcon fx:id="autoFreezeMonitoringIntervalLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                                    <Slider fx:id="autoFreezeMonitoringIntervalSlider" showTickMarks="true" prefWidth="200" />
+                                    <Label fx:id="autoFreezeMonitoringIntervalValueLabel" style="-fx-font-family: monospace;" />
+                                </HBox>
+
+                                <HBox GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.autofreeze.startupdelay.label.text" />
+                                    <FontIcon fx:id="autoFreezeStartupDelayLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                                    <Slider fx:id="autoFreezeStartupDelaySlider" showTickMarks="true" prefWidth="200" />
+                                    <Label fx:id="autoFreezeStartupDelayValueLabel" style="-fx-font-family: monospace;" />
+                                </HBox>
                             </GridPane>
 
                             <Separator />
 
-                            <Label text="%settings.section.ramreclaim.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <Label text="%settings.section.autoramdrop.text" styleClass="general-section-head" />
                             <GridPane hgap="15" vgap="10">
                                 <columnConstraints>
-                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints prefWidth="450" />
                                     <ColumnConstraints hgrow="ALWAYS" />
                                 </columnConstraints>
 
                                 <HBox GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
-                                    <Label text="%settings.ramreclaim.instantramdrop.label.text" minWidth="-Infinity" />
+                                    <Label text="%settings.autoramdrop.enabled.label.text" minWidth="-Infinity" />
                                     <FontIcon fx:id="autoRamDropLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
                                 </HBox>
-                                <CheckBox fx:id="autoRamDropToggle" styleClass="toggle-switch" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                                <CheckBox fx:id="autoRamDropToggle" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                                <HBox GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.autoramdrop.ramdropdelay.label.text" />
+                                    <FontIcon fx:id="autoRamDropDelayLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                    <Slider fx:id="autoRamDropDelaySlider" showTickMarks="true" prefWidth="200" />
+                                    <Label fx:id="autoRamDropDelayValueLabel" style="-fx-font-family: monospace;" />
+                                </HBox>
                             </GridPane>
 
                             <Separator />
                             
-                            <Label text="%settings.section.panicresume.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <Label text="%settings.section.panicresume.text" styleClass="general-section-head" />
                              <GridPane hgap="15" vgap="10">
                                 <columnConstraints>
-                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints prefWidth="450" />
                                     <ColumnConstraints hgrow="ALWAYS" />
                                 </columnConstraints>
                                 <HBox GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
                                     <Label text="%settings.panicresume.incltarget.label.text" minWidth="-Infinity" />
                                     <FontIcon fx:id="panicResumeInclTargetLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
                                 </HBox>
-                                <CheckBox GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="panicResumeInclTargetToggle" styleClass="toggle-switch" />   
+                                <CheckBox GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="panicResumeInclTargetToggle" />   
                                 <HBox GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
                                     <Label text="%settings.panicresume.incltelemetry.label.text" minWidth="-Infinity" />
                                     <FontIcon fx:id="panicResumeInclTelemetryLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
                                 </HBox>
-                                <CheckBox GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="panicResumeInclTelemetryToggle" styleClass="toggle-switch" />
+                                <CheckBox GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="panicResumeInclTelemetryToggle" />
                             </GridPane>
-
+                            
+                            <Separator />
+                            
+                            <Label text="%settings.section.exitbehavior.text" styleClass="general-section-head" />
+                            <Label text="%settings.exitbehavior.note" style="-fx-font-size: 11px; -fx-text-fill: -color-fg-muted;" wrapText="true" minHeight="-Infinity"/>
+                             <GridPane hgap="15" vgap="10">
+                                <columnConstraints>
+                                    <ColumnConstraints prefWidth="450" />
+                                    <ColumnConstraints hgrow="ALWAYS" />
+                                </columnConstraints>
+                                <HBox GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.exitbehavior.option.resumefrozen" wrapText="true" maxWidth="45" minWidth="400" />
+                                    <FontIcon fx:id="exitBehaviorResumeFrozenLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <RadioButton GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="exitBehaviorResumeFrozen" text="">
+                                    <toggleGroup>
+                                        <ToggleGroup fx:id="exitBehaviorToggleGroup" />
+                                    </toggleGroup>
+                                </RadioButton>
+                                
+                                <HBox GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.exitbehavior.option.leavetelemetry" wrapText="true" maxWidth="45" minWidth="400" />
+                                    <FontIcon fx:id="exitBehaviorResumeFrozenLeaveTelemetryLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <RadioButton GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="exitBehaviorResumeFrozenLeaveTelemetry" text="" toggleGroup="$exitBehaviorToggleGroup">
+                                </RadioButton>
+                                
+                                <HBox GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.exitbehavior.option.termtelemetry" wrapText="true" maxWidth="45" minWidth="400" />
+                                    <FontIcon fx:id="exitBehaviorResumeFrozenTermTelemetryLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <RadioButton GridPane.rowIndex="2" GridPane.columnIndex="1" fx:id="exitBehaviorResumeFrozenTermTelemetry" text="" toggleGroup="$exitBehaviorToggleGroup">
+                                </RadioButton>
+                                
+                                <HBox GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.exitbehavior.option.termfrozen" wrapText="true" maxWidth="45" minWidth="400" />
+                                    <FontIcon fx:id="exitBehaviorTermFrozenLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <RadioButton GridPane.rowIndex="3" GridPane.columnIndex="1" fx:id="exitBehaviorTermFrozen" text="" toggleGroup="$exitBehaviorToggleGroup">
+                                </RadioButton>
+                                
+                                <HBox GridPane.rowIndex="4" GridPane.columnIndex="0" style="-fx-alignment: center-left;" spacing="5">
+                                    <Label text="%settings.exitbehavior.option.leave" wrapText="true" maxWidth="45" minWidth="400" />
+                                    <FontIcon fx:id="exitBehaviorLeaveLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
+                                </HBox>
+                                <RadioButton GridPane.rowIndex="4" GridPane.columnIndex="1" fx:id="exitBehaviorLeave" text="" toggleGroup="$exitBehaviorToggleGroup" selected="true">
+                                </RadioButton>
+                            </GridPane>
                             <Separator />
 
-                            <Label text="%settings.section.uninstallation.text" style="-fx-font-weight: bold; -fx-text-fill: -color-fg-muted;" />
+                            <Label text="%settings.section.uninstallation.text" styleClass="general-section-head" />
                             <GridPane hgap="15" vgap="10">
                                 <columnConstraints>
-                                    <ColumnConstraints prefWidth="300" />
+                                    <ColumnConstraints prefWidth="450" />
                                     <ColumnConstraints hgrow="ALWAYS" />
                                 </columnConstraints>
                                 <Label text="%settings.uninstallation.keepconfig.label.text" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
-                                <CheckBox fx:id="keepConfigOnUninstallToggle" styleClass="toggle-switch" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                                <CheckBox fx:id="keepConfigOnUninstallToggle" GridPane.rowIndex="0" GridPane.columnIndex="1" />
                             </GridPane>
-
+                        
                         </VBox>
                     </ScrollPane>
                 </Tab>

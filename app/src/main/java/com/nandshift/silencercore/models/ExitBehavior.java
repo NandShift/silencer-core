@@ -10,7 +10,8 @@
 package com.nandshift.silencercore.models;
 
 public enum ExitBehavior {
-    RESUME_FROZEN, 
+    RESUME_FROZEN,
+    RESUME_FROZEN_LEAVE_TELEMETRY, 
     RESUME_FROZEN_TERM_TELEMETRY,
     TERM_FROZEN,
     LEAVE;

@@ -31,6 +31,7 @@ import com.nandshift.silencercore.core.RuleEngine;
 import com.nandshift.silencercore.helper.MiscHelper;
 import com.nandshift.silencercore.helper.WindowsScheduledTaskHelper;
 import com.nandshift.silencercore.models.Config;
+import com.nandshift.silencercore.models.ExitBehavior;
 import com.nandshift.silencercore.models.KeyValuePair;
 import com.nandshift.silencercore.models.Language;
 import com.nandshift.silencercore.models.Theme;
@@ -57,6 +58,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TabPane;
@@ -75,6 +77,9 @@ public class SettingsController extends BaseController {
 
     public static final String SETTINGS_FXML_PATH = "/fxml/Settings.fxml";
     private static final String DASHBOARD_REFRESH_VALUE_FORMAT = "%.0f ms";
+    private static final String AUTOFREEZE_MONITORING_INTERVAL_VALUE_FORMAT = "%.0f s";
+    private static final String AUTOFREEZE_STARTUP_DELAY_VALUE_FORMAT = "%.0f s";
+    private static final String AUTO_RAM_DROP_DELAY_VALUE_FORMAT = "%.0f s";
     private static final String KEY_UPGRADETO_SILENCERPRO_URL = "upgradeto.silencerpro.url";
     private static final int SYNC_ICON_ROTATION_MILLIS = 500;
     private static final String KEY_MAX_SAFE_LIST_SIZE = "max.safe.list.size";
@@ -89,6 +94,30 @@ public class SettingsController extends BaseController {
     private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT = 1000;
     private static final String KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT = "dashboard.refresh.interval.slider.tickcount";
     private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT = 990;
+    private static final String KEY_AUTOFREEZE_MONITORING_INTERVAL_MIN = "autofreeze.monitoring.interval.min";
+    private static final int DEFAULT_AUTOFREEZE_MONITORING_INTERVAL_MIN = 5;
+    private static final String KEY_AUTOFREEZE_MONITORING_INTERVAL_MAX = "autofreeze.monitoring.interval.max";
+    private static final int DEFAULT_AUTOFREEZE_MONITORING_INTERVAL_MAX = 60;
+    private static final String KEY_AUTOFREEZE_MONITORING_INTERVAL_SLIDER_TICKUNIT = "autofreeze.monitoring.interval.slider.tickunit";
+    private static final int DEFAULT_AUTOFREEZE_MONITORING_INTERVAL_SLIDER_TICKUNIT = 10;
+    private static final String KEY_AUTOFREEZE_MONITORING_INTERVAL_SLIDER_TICKCOUNT = "autofreeze.monitoring.interval.slider.tickcount";
+    private static final int DEFAULT_AUTOFREEZE_MONITORING_INTERVAL_SLIDER_TICKCOUNT = 9;
+    private static final String KEY_AUTOFREEZE_STARTUP_DELAY_MIN = "autofreeze.startup.delay.min";
+    private static final int DEFAULT_AUTOFREEZE_STARTUP_DELAY_MIN = 10;
+    private static final String KEY_AUTOFREEZE_STARTUP_DELAY_MAX = "autofreeze.startup.delay.max";
+    private static final int DEFAULT_AUTOFREEZE_STARTUP_DELAY_MAX = 120;
+    private static final String KEY_AUTOFREEZE_STARTUP_DELAY_SLIDER_TICKUNIT = "autofreeze.startup.delay.slider.tickunit";
+    private static final int DEFAULT_AUTOFREEZE_STARTUP_DELAY_SLIDER_TICKUNIT = 10;
+    private static final String KEY_AUTOFREEZE_STARTUP_DELAY_SLIDER_TICKCOUNT = "autofreeze.startup.delay.slider.tickcount";
+    private static final int DEFAULT_AUTOFREEZE_STARTUP_DELAY_SLIDER_TICKCOUNT = 9;
+    private static final String KEY_AUTO_RAM_DROP_DELAY_MIN = "auto.ram.drop.delay.min";
+    private static final int DEFAULT_AUTO_RAM_DROP_DELAY_MIN = 10;
+    private static final String KEY_AUTO_RAM_DROP_DELAY_MAX = "auto.ram.drop.delay.max";
+    private static final int DEFAULT_AUTO_RAM_DROP_DELAY_MAX = 300;
+    private static final String KEY_AUTO_RAM_DROP_DELAY_SLIDER_TICKUNIT = "auto.ram.drop.delay.slider.tickunit";
+    private static final int DEFAULT_AUTO_RAM_DROP_DELAY_SLIDER_TICKUNIT = 10;
+    private static final String KEY_AUTO_RAM_DROP_DELAY_SLIDER_TICKCOUNT = "auto.ram.drop.delay.slider.tickcount";
+    private static final int DEFAULT_AUTO_RAM_DROP_DELAY_SLIDER_TICKCOUNT = 9;
 
     // Layout
     @FXML
@@ -124,7 +153,29 @@ public class SettingsController extends BaseController {
     @FXML
     private CheckBox autoFreezeToggle;
     @FXML
+    private FontIcon contextProfilesMasterLockIcon;
+    @FXML
+    private CheckBox contextProfilesMasterToggle;
+    @FXML
+    private FontIcon autoFreezeMonitoringIntervalLockIcon;
+    @FXML
+    private Slider autoFreezeMonitoringIntervalSlider;
+    @FXML
+    private Label autoFreezeMonitoringIntervalValueLabel;
+    @FXML
+    private FontIcon autoFreezeStartupDelayLockIcon;
+    @FXML
+    private Slider autoFreezeStartupDelaySlider;
+    @FXML
+    private Label autoFreezeStartupDelayValueLabel;
+    @FXML
     private FontIcon autoRamDropLockIcon;
+    @FXML
+    private FontIcon autoRamDropDelayLockIcon;
+    @FXML
+    private Slider autoRamDropDelaySlider;
+    @FXML
+    private Label autoRamDropDelayValueLabel;
     @FXML
     private CheckBox autoRamDropToggle;
     @FXML
@@ -135,6 +186,27 @@ public class SettingsController extends BaseController {
     private FontIcon panicResumeInclTargetLockIcon;
     @FXML
     private CheckBox panicResumeInclTargetToggle;
+
+    @FXML
+    private FontIcon exitBehaviorResumeFrozenLockIcon;
+    @FXML
+    private RadioButton exitBehaviorResumeFrozen;
+    @FXML
+    private FontIcon exitBehaviorResumeFrozenLeaveTelemetryLockIcon;
+    @FXML
+    private RadioButton exitBehaviorResumeFrozenLeaveTelemetry;
+    @FXML
+    private FontIcon exitBehaviorResumeFrozenTermTelemetryLockIcon;
+    @FXML
+    private RadioButton exitBehaviorResumeFrozenTermTelemetry;
+    @FXML
+    private FontIcon exitBehaviorTermFrozenLockIcon;
+    @FXML
+    private RadioButton exitBehaviorTermFrozen;
+    @FXML
+    private FontIcon exitBehaviorLeaveLockIcon;
+    @FXML
+    private RadioButton exitBehaviorLeave;
 
     // Process Lists Tab
     @FXML
@@ -203,13 +275,9 @@ public class SettingsController extends BaseController {
 
         setupUIComponents();
         setupListViews();
-        loadConfigurationToUI();
         setupFreemiumLocks();
-        if (systemState.isProUser()) {
-            unlockProFeatures();
-        } else {
-            lockProFeatures();
-        }
+        loadConfigurationToUI();
+
         LOGGER.info("SettingsController initialized.");
     }
 
@@ -224,9 +292,57 @@ public class SettingsController extends BaseController {
                 DEFAULT_DASHBOARD_REFRESH_INTERVAL_MAX));
         dashboardRefreshSlider.setMajorTickUnit(MiscHelper.getSafeIntProperty(
                 KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT, DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKUNIT));
-        dashboardRefreshSlider.setMinorTickCount(MiscHelper.getSafeIntProperty(KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT, DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT));
+        dashboardRefreshSlider.setMinorTickCount(MiscHelper.getSafeIntProperty(
+                KEY_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT, DEFAULT_DASHBOARD_REFRESH_INTERVAL_SLIDER_TICKCOUNT));
         dashboardRefreshSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             dashboardRefreshValueLabel.setText(String.format(DASHBOARD_REFRESH_VALUE_FORMAT, newVal.doubleValue()));
+        });
+
+        autoFreezeMonitoringIntervalSlider
+                .setMin(MiscHelper.getSafeIntProperty(KEY_AUTOFREEZE_MONITORING_INTERVAL_MIN,
+                        DEFAULT_AUTOFREEZE_MONITORING_INTERVAL_MIN));
+        autoFreezeMonitoringIntervalSlider
+                .setMax(MiscHelper.getSafeIntProperty(KEY_AUTOFREEZE_MONITORING_INTERVAL_MAX,
+                        DEFAULT_AUTOFREEZE_MONITORING_INTERVAL_MAX));
+        autoFreezeMonitoringIntervalSlider.setMajorTickUnit(MiscHelper.getSafeIntProperty(
+                KEY_AUTOFREEZE_MONITORING_INTERVAL_SLIDER_TICKUNIT,
+                DEFAULT_AUTOFREEZE_MONITORING_INTERVAL_SLIDER_TICKUNIT));
+        autoFreezeMonitoringIntervalSlider.setMinorTickCount(MiscHelper.getSafeIntProperty(
+                KEY_AUTOFREEZE_MONITORING_INTERVAL_SLIDER_TICKCOUNT,
+                DEFAULT_AUTOFREEZE_MONITORING_INTERVAL_SLIDER_TICKCOUNT));
+        autoFreezeMonitoringIntervalSlider.setSnapToTicks(true);
+        autoFreezeMonitoringIntervalSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            autoFreezeMonitoringIntervalValueLabel
+                    .setText(String.format(AUTOFREEZE_MONITORING_INTERVAL_VALUE_FORMAT, newVal.doubleValue()));
+        });
+
+        autoFreezeStartupDelaySlider
+                .setMin(MiscHelper.getSafeIntProperty(KEY_AUTOFREEZE_STARTUP_DELAY_MIN,
+                        DEFAULT_AUTOFREEZE_STARTUP_DELAY_MIN));
+        autoFreezeStartupDelaySlider
+                .setMax(MiscHelper.getSafeIntProperty(KEY_AUTOFREEZE_STARTUP_DELAY_MAX,
+                        DEFAULT_AUTOFREEZE_STARTUP_DELAY_MAX));
+        autoFreezeStartupDelaySlider.setMajorTickUnit(MiscHelper.getSafeIntProperty(
+                KEY_AUTOFREEZE_STARTUP_DELAY_SLIDER_TICKUNIT, DEFAULT_AUTOFREEZE_STARTUP_DELAY_SLIDER_TICKUNIT));
+        autoFreezeStartupDelaySlider.setMinorTickCount(MiscHelper.getSafeIntProperty(
+                KEY_AUTOFREEZE_STARTUP_DELAY_SLIDER_TICKCOUNT, DEFAULT_AUTOFREEZE_STARTUP_DELAY_SLIDER_TICKCOUNT));
+        autoFreezeStartupDelaySlider.setSnapToTicks(true);
+        autoFreezeStartupDelaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            autoFreezeStartupDelayValueLabel
+                    .setText(String.format(AUTOFREEZE_STARTUP_DELAY_VALUE_FORMAT, newVal.doubleValue()));
+        });
+
+        autoRamDropDelaySlider
+                .setMin(MiscHelper.getSafeIntProperty(KEY_AUTO_RAM_DROP_DELAY_MIN, DEFAULT_AUTO_RAM_DROP_DELAY_MIN));
+        autoRamDropDelaySlider
+                .setMax(MiscHelper.getSafeIntProperty(KEY_AUTO_RAM_DROP_DELAY_MAX, DEFAULT_AUTO_RAM_DROP_DELAY_MAX));
+        autoRamDropDelaySlider.setMajorTickUnit(MiscHelper.getSafeIntProperty(
+                KEY_AUTO_RAM_DROP_DELAY_SLIDER_TICKUNIT, DEFAULT_AUTO_RAM_DROP_DELAY_SLIDER_TICKUNIT));
+        autoRamDropDelaySlider.setMinorTickCount(MiscHelper.getSafeIntProperty(
+                KEY_AUTO_RAM_DROP_DELAY_SLIDER_TICKCOUNT, DEFAULT_AUTO_RAM_DROP_DELAY_SLIDER_TICKCOUNT));
+        autoRamDropDelaySlider.setSnapToTicks(true);
+        autoRamDropDelaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            autoRamDropDelayValueLabel.setText(String.format(AUTO_RAM_DROP_DELAY_VALUE_FORMAT, newVal.doubleValue()));
         });
 
         proxyDetailsBox.setDisable(true); // Default to disabled
@@ -275,10 +391,64 @@ public class SettingsController extends BaseController {
         dashboardRefreshSlider.setValue(configManager.getDashboardRefreshInterval());
         dashboardRefreshValueLabel
                 .setText(String.format(DASHBOARD_REFRESH_VALUE_FORMAT, dashboardRefreshSlider.getValue()));
+
         autoFreezeToggle.setSelected(configManager.isAutoFreezeOnTarget());
+        if (!systemState.isAdmin())
+            autoFreezeToggle.setDisable(true);
+        contextProfilesMasterToggle.setSelected(configManager.isContextProfilesEnabled());
+        if (!systemState.isAdmin())
+            contextProfilesMasterToggle.setDisable(true);
+        autoFreezeMonitoringIntervalSlider.setValue(configManager.getAutoFreezeMonitoringInterval());
+        autoFreezeMonitoringIntervalValueLabel
+                .setText(String.format(AUTOFREEZE_MONITORING_INTERVAL_VALUE_FORMAT,
+                        autoFreezeMonitoringIntervalSlider.getValue()));
+        if (!systemState.isAdmin()) {
+            autoFreezeMonitoringIntervalSlider.setDisable(true);
+        }
+        autoFreezeStartupDelaySlider.setValue(configManager.getAutoFreezeStartupDelay());
+        autoFreezeStartupDelayValueLabel
+                .setText(String.format(AUTOFREEZE_STARTUP_DELAY_VALUE_FORMAT, autoFreezeStartupDelaySlider.getValue()));
+        if (!systemState.isAdmin()) {
+            autoFreezeStartupDelaySlider.setDisable(true);
+        }
+
         autoRamDropToggle.setSelected(configManager.isAutoRamDrop());
+        if (!systemState.isAdmin())
+            autoRamDropToggle.setDisable(true);
+        autoRamDropDelaySlider.setValue(configManager.getAutoRamDropDelaySeconds());
+        autoRamDropDelayValueLabel
+                .setText(String.format(AUTO_RAM_DROP_DELAY_VALUE_FORMAT, autoRamDropDelaySlider.getValue()));
+        if (!systemState.isAdmin()) {
+            autoRamDropDelaySlider.setDisable(true);
+        }
+
         panicResumeInclTelemetryToggle.setSelected(configManager.isPanicResumeInclTelemetry());
         panicResumeInclTargetToggle.setSelected(configManager.isPanicResumeInclTarget());
+        ExitBehavior exitBehavior = configManager.getExitBehavior();
+        exitBehaviorResumeFrozen.setSelected(false);
+        exitBehaviorResumeFrozenTermTelemetry.setSelected(false);
+        exitBehaviorTermFrozen.setSelected(false);
+        exitBehaviorLeave.setSelected(false);
+        switch (exitBehavior) {
+            case RESUME_FROZEN -> {
+                exitBehaviorResumeFrozen.setSelected(true);
+            }
+            case RESUME_FROZEN_LEAVE_TELEMETRY -> {
+                exitBehaviorResumeFrozenLeaveTelemetry.setSelected(true);
+            }
+            case RESUME_FROZEN_TERM_TELEMETRY -> {
+                exitBehaviorResumeFrozenTermTelemetry.setSelected(true);
+            }
+            case TERM_FROZEN -> {
+                exitBehaviorTermFrozen.setSelected(true);
+            }
+            case LEAVE -> {
+                exitBehaviorLeave.setSelected(true);
+            }
+            case null -> {
+                exitBehaviorLeave.setSelected(true);
+            }
+        }
         keepConfigOnUninstallToggle.setSelected(configManager.isKeepConfigOnUninstall());
 
         safeListView.setItems(FXCollections.observableArrayList(configManager.getCustomSafeList()));
@@ -293,6 +463,12 @@ public class SettingsController extends BaseController {
         proxyUserField.setText(configManager.getProxyUsername());
         proxyPasswordField.setText(configManager.getProxyPassword());
 
+        if (systemState.isProUser()) {
+            unlockProFeatures();
+        } else {
+            lockProFeatures();
+        }
+        LOGGER.info("Configuration is loaded to Settings.");
         showStatusMessage(resources.getString("settings.bottombar.statuslabel.settingsloaded.text"), null);
     }
 
@@ -300,18 +476,36 @@ public class SettingsController extends BaseController {
         proFeatures = new Node[] {
                 themeComboBox,
                 autoFreezeToggle,
+                contextProfilesMasterToggle,
+                autoFreezeMonitoringIntervalSlider,
+                autoFreezeStartupDelaySlider,
                 autoRamDropToggle,
+                autoRamDropDelaySlider,
                 panicResumeInclTelemetryToggle,
                 panicResumeInclTargetToggle,
+                exitBehaviorResumeFrozen,
+                exitBehaviorResumeFrozenLeaveTelemetry,
+                exitBehaviorResumeFrozenTermTelemetry,
+                exitBehaviorTermFrozen,
+                exitBehaviorLeave,
                 addTelemetryProcessBtn
         };
         proFeaturesLockIcons = new Node[] {
                 themeLockIcon,
                 autoFreezeLockIcon,
+                contextProfilesMasterLockIcon,
+                autoFreezeMonitoringIntervalLockIcon,
+                autoFreezeStartupDelayLockIcon,
                 autoRamDropLockIcon,
-                addTelemetryProcessLockIcon,
+                autoRamDropDelayLockIcon,
                 panicResumeInclTelemetryLockIcon,
-                panicResumeInclTargetLockIcon
+                panicResumeInclTargetLockIcon,
+                exitBehaviorResumeFrozenLockIcon,
+                exitBehaviorResumeFrozenLeaveTelemetryLockIcon,
+                exitBehaviorResumeFrozenTermTelemetryLockIcon,
+                exitBehaviorTermFrozenLockIcon,
+                exitBehaviorLeaveLockIcon,
+                addTelemetryProcessLockIcon
         };
         for (Node node : proFeatures) {
             // Attach the specific handler reference
@@ -567,10 +761,6 @@ public class SettingsController extends BaseController {
         config.setLanguage(languageComboBox.getSelectionModel().getSelectedItem().getKey());
         config.setAutoStart(autoStartToggle.isSelected());
         config.setDashboardRefreshInterval((int) dashboardRefreshSlider.getValue());
-        config.setAutoFreezeOnTarget(autoFreezeToggle.isSelected());
-        config.setAutoRamDrop(autoRamDropToggle.isSelected());
-        config.setPanicResumeInclTelemetry(panicResumeInclTelemetryToggle.isSelected());
-        config.setPanicResumeInclTarget(panicResumeInclTargetToggle.isSelected());
         config.setKeepConfigOnUninstall(keepConfigOnUninstallToggle.isSelected());
         config.setCustomSafeList(new ArrayList<>(safeListView.getItems()));
         config.setTargetList(new ArrayList<>(targetListView.getItems()));
@@ -695,25 +885,60 @@ public class SettingsController extends BaseController {
         }
         Theme theme = configManager.getTheme();
         themeComboBox.getSelectionModel().select(new EnumKeyValuePair<>(theme));
+
         autoFreezeToggle.setSelected(configManager.isAutoFreezeOnTarget());
+        contextProfilesMasterToggle.setSelected(configManager.isContextProfilesEnabled());
+        autoFreezeMonitoringIntervalSlider.setValue(configManager.getAutoFreezeMonitoringInterval());
+        autoFreezeMonitoringIntervalValueLabel
+                .setText(String.format(AUTOFREEZE_MONITORING_INTERVAL_VALUE_FORMAT,
+                        autoFreezeMonitoringIntervalSlider.getValue()));
+        autoFreezeStartupDelaySlider.setValue(configManager.getAutoFreezeStartupDelay());
+        autoFreezeStartupDelayValueLabel
+                .setText(String.format(AUTOFREEZE_STARTUP_DELAY_VALUE_FORMAT, autoFreezeStartupDelaySlider.getValue()));
         autoRamDropToggle.setSelected(configManager.isAutoRamDrop());
+        autoRamDropDelaySlider.setValue(configManager.getAutoRamDropDelaySeconds());
+        autoRamDropDelayValueLabel
+                .setText(String.format(AUTO_RAM_DROP_DELAY_VALUE_FORMAT, autoRamDropDelaySlider.getValue()));
         panicResumeInclTelemetryToggle.setSelected(configManager.isPanicResumeInclTelemetry());
         panicResumeInclTargetToggle.setSelected(configManager.isPanicResumeInclTarget());
+        ExitBehavior exitBehavior = configManager.getExitBehavior();
+        exitBehaviorResumeFrozen.setSelected(false);
+        exitBehaviorResumeFrozenTermTelemetry.setSelected(false);
+        exitBehaviorTermFrozen.setSelected(false);
+        exitBehaviorLeave.setSelected(false);
+        switch (exitBehavior) {
+            case RESUME_FROZEN -> {
+                exitBehaviorResumeFrozen.setSelected(true);
+            }
+            case RESUME_FROZEN_LEAVE_TELEMETRY -> {
+                exitBehaviorResumeFrozenLeaveTelemetry.setSelected(true);
+            }
+            case RESUME_FROZEN_TERM_TELEMETRY -> {
+                exitBehaviorResumeFrozenTermTelemetry.setSelected(true);
+            }
+            case TERM_FROZEN -> {
+                exitBehaviorTermFrozen.setSelected(true);
+            }
+            case LEAVE -> {
+                exitBehaviorLeave.setSelected(true);
+            }
+            case null -> {
+                exitBehaviorLeave.setSelected(true);
+            }
+        }
 
     }
 
     private void unlockProFeatures() {
         LOGGER.info("Unlocking Pro Features...");
-        // 1. Restore the UI controls
         for (Node node : proFeatures) {
-            // Restore full opacity
             node.setOpacity(1.0);
         }
-
-        // 2. Remove Lock Icons 
         for (Node node : proFeaturesLockIcons) {
             node.setVisible(false);
         }
+        Theme currentTheme = configManager.getTheme();
+        themeComboBox.getSelectionModel().select(new EnumKeyValuePair<>(currentTheme));
     }
 
     @FXML
@@ -825,6 +1050,8 @@ public class SettingsController extends BaseController {
         configManager = null;
         ruleEngine = null;
         spNative = null;
+        safeListView = null;
+        targetListView = null;
         if (syncRotation != null) {
             syncRotation.stop();
             syncRotation = null;

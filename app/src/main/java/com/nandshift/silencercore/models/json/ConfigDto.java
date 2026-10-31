@@ -20,10 +20,11 @@ public class ConfigDto {
     private boolean autoStart;
     private int dashboardRefreshInterval;
     private boolean autoFreezeOnTarget; // pro
+    private boolean contextProfilesEnabled; // pro
     private int autoFreezeMonitoringInterval; // pro
     private int autoFreezeStartupDelay; // pro
     private boolean autoRamDrop; // pro
-    private int ramDropDelaySeconds; // pro
+    private int autoRamDropDelaySeconds; // pro
     private boolean panicResumeInclTelemetry; // pro
     private boolean panicResumeInclTarget; // pro
     private String exitBehavior; // pro
@@ -78,6 +79,14 @@ public class ConfigDto {
         this.autoFreezeOnTarget = autoFreezeOnTarget;
     }
 
+    public boolean isContextProfilesEnabled() {
+        return contextProfilesEnabled;
+    }
+
+    public void setContextProfilesEnabled(boolean contextProfilesEnabled) {
+        this.contextProfilesEnabled = contextProfilesEnabled;
+    }
+
     public int getAutoFreezeMonitoringInterval() {
         return autoFreezeMonitoringInterval;
     }
@@ -102,12 +111,12 @@ public class ConfigDto {
         this.autoRamDrop = autoRamDrop;
     }
 
-    public int getRamDropDelaySeconds() {
-        return ramDropDelaySeconds;
+    public int getAutoRamDropDelaySeconds() {
+        return autoRamDropDelaySeconds;
     }
 
-    public void setRamDropDelaySeconds(int ramDropDelaySeconds) {
-        this.ramDropDelaySeconds = ramDropDelaySeconds;
+    public void setAutoRamDropDelaySeconds(int autoRamDropDelaySeconds) {
+        this.autoRamDropDelaySeconds = autoRamDropDelaySeconds;
     }
 
     public boolean isPanicResumeInclTelemetry() {
@@ -207,10 +216,11 @@ public class ConfigDto {
         result = prime * result + (autoStart ? 1231 : 1237);
         result = prime * result + dashboardRefreshInterval;
         result = prime * result + (autoFreezeOnTarget ? 1231 : 1237);
+        result = prime * result + (contextProfilesEnabled ? 1231 : 1237);
         result = prime * result + autoFreezeMonitoringInterval;
         result = prime * result + autoFreezeStartupDelay;
         result = prime * result + (autoRamDrop ? 1231 : 1237);
-        result = prime * result + ramDropDelaySeconds;
+        result = prime * result + autoRamDropDelaySeconds;
         result = prime * result + (panicResumeInclTelemetry ? 1231 : 1237);
         result = prime * result + (panicResumeInclTarget ? 1231 : 1237);
         result = prime * result + ((exitBehavior == null) ? 0 : exitBehavior.hashCode());
@@ -250,13 +260,15 @@ public class ConfigDto {
             return false;
         if (autoFreezeOnTarget != other.autoFreezeOnTarget)
             return false;
+        if (contextProfilesEnabled != other.contextProfilesEnabled)
+            return false;
         if (autoFreezeMonitoringInterval != other.autoFreezeMonitoringInterval)
             return false;
         if (autoFreezeStartupDelay != other.autoFreezeStartupDelay)
             return false;
         if (autoRamDrop != other.autoRamDrop)
             return false;
-        if (ramDropDelaySeconds != other.ramDropDelaySeconds)
+        if (autoRamDropDelaySeconds != other.autoRamDropDelaySeconds)
             return false;
         if (panicResumeInclTelemetry != other.panicResumeInclTelemetry)
             return false;
@@ -304,14 +316,16 @@ public class ConfigDto {
     @Override
     public String toString() {
         return "ConfigDto [theme=" + theme + ", language=" + language + ", autoStart=" + autoStart
-                + ", dashboardRefreshInterval=" + dashboardRefreshInterval
-                + ", autoFreezeOnTarget=" + autoFreezeOnTarget + ", autoFreezeMonitoringInterval="
-                + autoFreezeMonitoringInterval + ", autoFreezeStartupDelay=" + autoFreezeStartupDelay
-                + ", autoRamDrop=" + autoRamDrop + ", ramDropDelaySeconds=" + ramDropDelaySeconds
-                + ", panicResumeInclTelemetry=" + panicResumeInclTelemetry + ", panicResumeInclTarget="
-                + panicResumeInclTarget + ", exitBehavior=" + exitBehavior + ", keepConfigOnUninstall="
-                + keepConfigOnUninstall + ", targetList=" + targetList + ", customSafeList=" + customSafeList
-                + ", enableProxy=" + enableProxy + ", proxyHost=" + proxyHost + ", proxyPort=" + proxyPort
-                + ", proxyUsername=" + proxyUsername + ", proxyPassword=" + proxyPassword + "]";
+                + ", dashboardRefreshInterval=" + dashboardRefreshInterval + ", autoFreezeOnTarget="
+                + autoFreezeOnTarget + ", contextProfilesEnabled=" + contextProfilesEnabled
+                + ", autoFreezeMonitoringInterval=" + autoFreezeMonitoringInterval + ", autoFreezeStartupDelay="
+                + autoFreezeStartupDelay + ", autoRamDrop=" + autoRamDrop + ", autoRamDropDelaySeconds="
+                + autoRamDropDelaySeconds + ", panicResumeInclTelemetry=" + panicResumeInclTelemetry
+                + ", panicResumeInclTarget=" + panicResumeInclTarget + ", exitBehavior=" + exitBehavior
+                + ", keepConfigOnUninstall=" + keepConfigOnUninstall + ", targetList=" + targetList
+                + ", customSafeList=" + customSafeList + ", enableProxy=" + enableProxy + ", proxyHost=" + proxyHost
+                + ", proxyPort=" + proxyPort + ", proxyUsername=" + proxyUsername + ", proxyPassword=" + proxyPassword
+                + "]";
     }
+
 }
