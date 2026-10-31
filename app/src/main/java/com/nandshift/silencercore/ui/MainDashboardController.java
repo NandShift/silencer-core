@@ -693,10 +693,14 @@ public class MainDashboardController extends BaseController {
                 super.updateItem(item, empty);
                 if (!empty && item != null) {
                     setText(item);
-                    ProcessViewModel process = (ProcessViewModel) getTableRow().getItem();
-                    if (process.friendlyNameProperty().get() != null) {
-                        tooltip.setText(process.friendlyNameProperty().get());
-                        setTooltip(tooltip);
+                    if (getTableRow() != null) {
+                        ProcessViewModel process = (ProcessViewModel) getTableRow().getItem();
+                        if (process.friendlyNameProperty().get() != null) {
+                            tooltip.setText(process.friendlyNameProperty().get());
+                            setTooltip(tooltip);
+                        } else {
+                            setTooltip(null);
+                        }
                     } else {
                         setTooltip(null);
                     }
@@ -751,17 +755,21 @@ public class MainDashboardController extends BaseController {
                         case INHERITED_SAFE -> {
                             imageView.setImage(ImageBundle.getImage(ImageBundle.KEY_SP_CUSTOM_SAFE_24));
                             imageView.setOpacity(0.55);
-                            ProcessViewModel process = (ProcessViewModel) getTableRow().getItem();
-                            String parentName = process.inheritedFromExeNameProperty().get();
-                            if (MiscHelper.isNotEmpty(parentName)) {
-                                String template = resources.getString(
-                                        "maindashboard.processtable.rule.tooltip.inheritedsafe.detailed.text");
-                                tooltip.setText(MessageFormat.format(template, parentName));
+                            if (getTableRow() != null) {
+                                ProcessViewModel process = (ProcessViewModel) getTableRow().getItem();
+                                String parentName = process.inheritedFromExeNameProperty().get();
+                                if (MiscHelper.isNotEmpty(parentName)) {
+                                    String template = resources.getString(
+                                            "maindashboard.processtable.rule.tooltip.inheritedsafe.detailed.text");
+                                    tooltip.setText(MessageFormat.format(template, parentName));
+                                } else {
+                                    tooltip.setText(resources
+                                            .getString("maindashboard.processtable.rule.tooltip.inheritedsafe.text"));
+                                }
+                                setTooltip(tooltip);
                             } else {
-                                tooltip.setText(resources
-                                        .getString("maindashboard.processtable.rule.tooltip.inheritedsafe.text"));
+                                setTooltip(null);
                             }
-                            setTooltip(tooltip);
                             setGraphic(imageView);
                         }
                         case TARGET, TELEMETRY_TARGET -> {
