@@ -328,6 +328,11 @@ public class MainDashboardController extends BaseController {
     }
 
     @FXML
+    private void handleResetSizePosition() {
+        WindowManager.getInstance().resetWindowSizeAndPosition();
+    }
+
+    @FXML
     private void handleCheckForUpdates() {
         checkForUpdateService.startImmediately();
     }
@@ -575,6 +580,10 @@ public class MainDashboardController extends BaseController {
         settingsItem.setGraphic(new FontIcon("fltrmz-settings-24"));
         settingsItem.setOnAction(e -> handleOpenSettings());
 
+        MenuItem resetSizePositionItem = new MenuItem(resources.getString("ctxmenu.resetsizeposition"));
+        resetSizePositionItem.setGraphic(new FontIcon("fltrmz-window-20"));
+        resetSizePositionItem.setOnAction(e -> handleResetSizePosition());
+
         MenuItem updateItem = new MenuItem(resources.getString("ctxmenu.checkforupdates"));
         updateItem.setGraphic(new FontIcon("fltral-arrow-clockwise-24"));
         updateItem.setOnAction(e -> handleCheckForUpdates());
@@ -589,6 +598,7 @@ public class MainDashboardController extends BaseController {
 
         topbarContextMenu.getItems().addAll(
                 settingsItem,
+                resetSizePositionItem,
                 updateItem,
                 new SeparatorMenuItem(),
                 helpItem,

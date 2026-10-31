@@ -89,6 +89,7 @@ public class WindowsSystemTray {
     private ContextMenu contextMenu;
     private MenuItem openDashboard;
     private MenuItem settings;
+    private MenuItem resetSizePosition;
     private MenuItem checkForUpdates;
     private MenuItem help;
     private MenuItem about;
@@ -463,6 +464,7 @@ public class WindowsSystemTray {
         updateTooltip(resourceBundle.getString("app.title"));
         openDashboard.setText(resourceBundle.getString("ctxmenu.opendashboard"));
         settings.setText(resourceBundle.getString("ctxmenu.settings"));
+        resetSizePosition.setText(resourceBundle.getString("ctxmenu.resetsizeposition"));
         checkForUpdates.setText(resourceBundle.getString("ctxmenu.checkforupdates"));
         help.setText(resourceBundle.getString("ctxmenu.help"));
         about.setText(resourceBundle.getString("ctxmenu.about"));
@@ -488,6 +490,8 @@ public class WindowsSystemTray {
                 null, this::openDashboardEventHandle);
         settings = createItem(resourceBundle.getString("ctxmenu.settings"), "fltrmz-settings-24",
                 null, this::settingsEventHandle);
+        resetSizePosition = createItem(resourceBundle.getString("ctxmenu.resetsizeposition"), "fltrmz-window-20",
+                null, this::resetWindowSizeAndPosition);
         checkForUpdates = createItem(resourceBundle.getString("ctxmenu.checkforupdates"),
                 "fltral-arrow-clockwise-24",
                 null, this::checkForUpdatesEventHandle);
@@ -502,6 +506,7 @@ public class WindowsSystemTray {
                 openDashboard,
                 new SeparatorMenuItem(),
                 settings,
+                resetSizePosition,
                 checkForUpdates,
                 new SeparatorMenuItem(),
                 help,
@@ -581,6 +586,11 @@ public class WindowsSystemTray {
         WindowManager.getInstance().showSettingsAndGoToGeneral(true);
     }
 
+    private void resetWindowSizeAndPosition(ActionEvent event) {
+        LOGGER.debug("Tray: reset window size and position clicked");
+        WindowManager.getInstance().resetWindowSizeAndPosition();
+    }
+    
     private void helpEventHandle(ActionEvent event) {
         LOGGER.debug("Tray: Help clicked");
         Platform.runLater(() -> anchorStage.hide());

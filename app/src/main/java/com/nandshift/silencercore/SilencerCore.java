@@ -42,6 +42,7 @@ import com.nandshift.silencercore.core.ProcessManager;
 import com.nandshift.silencercore.core.RuleEngine;
 import com.nandshift.silencercore.core.SystemState;
 import com.nandshift.silencercore.core.TelemetryBlocker;
+import com.nandshift.silencercore.core.UiPrefsStore;
 import com.nandshift.silencercore.core.os.SystemController;
 import com.nandshift.silencercore.core.os.SystemControllerLocator;
 import com.nandshift.silencercore.core.os.WindowsSystemController;
@@ -146,7 +147,9 @@ public class SilencerCore extends Application {
             windowManager = WindowManager.getInstance();
             windowManager.buildDashboardStage(stage);
             windowManager.buildSettingsStage();
-            preloadStage(stage);
+            windowManager.preloadDashboard();
+            windowManager.preloadSettings();
+            windowManager.enableWindowPersistence();
             windowManager.startSystemTray();
 
         } catch (InitializeException e) {
@@ -164,6 +167,9 @@ public class SilencerCore extends Application {
     public void stop() throws Exception {
         LOGGER.info("Stopping SilencerCore");
         try {
+            if (windowManager != null) {
+                windowManager.saveUiPrefsSync();
+            }
             if (systemController != null)
                 systemController.dispose();
             if (windowManager != null)
@@ -249,6 +255,7 @@ public class SilencerCore extends Application {
         WindowsSystemController.initialize(ProcessManager.getInstance(), TelemetryBlocker.getInstance(),
                 ProcessAssetFetcher.getInstance());
         if (inclUI) {
+            UiPrefsStore.initialize();
             CheckForUpdateService.initialize(LicenseService.getInstance(), DefinitionUpdater.getInstance(),
                     RuleEngine.getInstance(), ConfigManager.getInstance(), AppVersionChecker.getInstance());
             DashboardRefreshService.initialize(ConfigManager.getInstance(), SystemControllerLocator.getController());
@@ -267,13 +274,6 @@ public class SilencerCore extends Application {
         } catch (Exception e) {
             LOGGER.warn("Failed to pre-load Ikonli fonts.", e);
         }
-    }
-
-    private void preloadStage(Stage stage) {
-        stage.setOpacity(0);
-        stage.show();
-        stage.hide();
-        stage.setOpacity(1);
     }
 
     public static void waitAndHalt() {

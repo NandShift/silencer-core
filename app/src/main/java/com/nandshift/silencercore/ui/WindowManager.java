@@ -11,12 +11,16 @@ package com.nandshift.silencercore.ui;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.nandshift.silencercore.SilencerCore;
 import com.nandshift.silencercore.core.ConfigManager;
+import com.nandshift.silencercore.core.UiPrefsStore;
+import com.nandshift.silencercore.models.UiPrefs;
 import com.nandshift.silencercore.nativeapi.win32.Kernel32;
 import com.nandshift.silencercore.nativeapi.win32.Shell32;
 import com.nandshift.silencercore.nativeapi.win32.User32;
@@ -26,8 +30,10 @@ import atlantafx.base.theme.PrimerLight;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.layout.Region;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
@@ -41,6 +47,11 @@ public class WindowManager {
     private SettingsController settingsController;
 
     private WindowsSystemTray windowsSystemTray;
+
+    private UiPrefs uiPrefs;
+
+    private boolean dashboardShownOnce = false;
+    private boolean settingsShownOnce = false;
 
     private static final WindowManager INSTANCE = new WindowManager();
 
@@ -61,10 +72,12 @@ public class WindowManager {
 
             if (!dashboardStage.isShowing()) {
                 restorePrefWidthHeight(dashboardStage, (Region) dashboardStage.getScene().getRoot());
+                applyWindowCoordinatesAndSize(dashboardStage, true);
                 restoreDashboardSortOrder();
                 resetScrollbarOnDashboard();
                 resetSearchFieldOnDashboard();
                 dashboardStage.show();
+                dashboardShownOnce = true;
             }
 
             dashboardStage.toFront();
@@ -96,18 +109,20 @@ public class WindowManager {
             }
             if (!settingsStage.isShowing())
                 settingsController.loadConfigurationToUI();
-            
+
             if (dashboardStage.isShowing() && dashboardStage.isIconified()) {
                 dashboardStage.setIconified(false);
             }
-            
+
             if (settingsStage.isIconified())
                 settingsStage.setIconified(false);
 
             if (!settingsStage.isShowing()) {
                 restorePrefWidthHeight(settingsStage, (Region) settingsStage.getScene().getRoot());
+                applyWindowCoordinatesAndSize(settingsStage, false);
                 resetScrollbarOnSettings();
                 settingsStage.show();
+                settingsShownOnce = true;
             }
 
             settingsStage.toFront();
@@ -261,6 +276,14 @@ public class WindowManager {
         LOGGER.info("Rebuilding UIs");
         boolean dashboardWasShowing = dashboardStage != null && dashboardStage.isShowing();
         boolean settingsWasShowing = settingsStage != null && settingsStage.isShowing();
+        if (dashboardShownOnce) {
+            captureDashboardUiPrefs();
+        }
+        if (settingsShownOnce) {
+            captureSettingsUiPrefs();
+        }
+        dashboardShownOnce = false;
+        settingsShownOnce = false;
 
         if (dashboardStage != null)
             dashboardStage.close();
@@ -374,5 +397,189 @@ public class WindowManager {
     private void resetSearchFieldOnDashboard() {
         if (dashboardController != null)
             dashboardController.resetSearchField();
+    }
+
+    private synchronized void loadUiPrefs() {
+        if (uiPrefs != null)
+            return;
+        uiPrefs = UiPrefsStore.getInstance().loadUiPrefs();
+    }
+
+    private void captureDashboardUiPrefs() {
+        if (uiPrefs == null)
+            loadUiPrefs();
+        if (dashboardStage != null && dashboardShownOnce && !Double.isNaN(dashboardStage.getX())
+                && !dashboardStage.isIconified()) {
+            uiPrefs.dashboardX = dashboardStage.getX();
+            uiPrefs.dashboardY = dashboardStage.getY();
+            uiPrefs.dashboardWidth = dashboardStage.getWidth();
+            uiPrefs.dashboardHeight = dashboardStage.getHeight();
+        }
+    }
+
+    private void captureSettingsUiPrefs() {
+        if (uiPrefs == null)
+            loadUiPrefs();
+        if (settingsStage != null && settingsShownOnce && !Double.isNaN(settingsStage.getX())
+                && !settingsStage.isIconified()) {
+            uiPrefs.settingsX = settingsStage.getX();
+            uiPrefs.settingsY = settingsStage.getY();
+            uiPrefs.settingsWidth = settingsStage.getWidth();
+            uiPrefs.settingsHeight = settingsStage.getHeight();
+        }
+    }
+
+    private UiPrefs captureUiPrefs() {
+        if (uiPrefs == null)
+            loadUiPrefs();
+        captureDashboardUiPrefs();
+        captureSettingsUiPrefs();
+
+        UiPrefs snapshot = new UiPrefs();
+        snapshot.dashboardX = uiPrefs.dashboardX;
+        snapshot.dashboardY = uiPrefs.dashboardY;
+        snapshot.dashboardWidth = uiPrefs.dashboardWidth;
+        snapshot.dashboardHeight = uiPrefs.dashboardHeight;
+        snapshot.settingsX = uiPrefs.settingsX;
+        snapshot.settingsY = uiPrefs.settingsY;
+        snapshot.settingsWidth = uiPrefs.settingsWidth;
+        snapshot.settingsHeight = uiPrefs.settingsHeight;
+        return snapshot;
+    }
+
+    public void saveUiPrefsSync() {
+        final UiPrefs snapshot = captureUiPrefs();
+        UiPrefsStore.getInstance().persistUiPrefs(snapshot);
+    }
+
+    private void saveUiPrefsAsync() {
+        final UiPrefs snapshot = captureUiPrefs();
+
+        CompletableFuture.runAsync(() -> {
+            UiPrefsStore.getInstance().persistUiPrefs(snapshot);
+        }).exceptionally(exception -> {
+            LOGGER.warn("Failed to persist ui_prefs.", exception);
+            return null;
+        });
+    }
+
+    private void applyWindowCoordinatesAndSize(Stage stage, boolean isDashboard) {
+        loadUiPrefs();
+        Double uiPrefsX = isDashboard ? uiPrefs.dashboardX : uiPrefs.settingsX;
+        Double uiPrefsY = isDashboard ? uiPrefs.dashboardY : uiPrefs.settingsY;
+        Double uiPrefsWidth = isDashboard ? uiPrefs.dashboardWidth : uiPrefs.settingsWidth;
+        Double uiPrefsHeight = isDashboard ? uiPrefs.dashboardHeight : uiPrefs.settingsHeight;
+        double prefWidth = ((Region) stage.getScene().getRoot()).getPrefWidth();
+        double prefHeight = ((Region) stage.getScene().getRoot()).getPrefHeight();
+        double minWidth = stage.getMinWidth();
+        double minHeight = stage.getMinHeight();
+        double maxWidth = stage.getMaxWidth();
+        double maxHeight = stage.getMaxHeight();
+
+        double finalWidth = prefWidth;
+        double finalHeight = prefHeight;
+        if (uiPrefsWidth != null && uiPrefsWidth >= minWidth && uiPrefsWidth <= maxWidth) {
+            finalWidth = uiPrefsWidth;
+        }
+        if (uiPrefsHeight != null && uiPrefsHeight >= minHeight && uiPrefsHeight <= maxHeight) {
+            finalHeight = uiPrefsHeight;
+        }
+
+        stage.setWidth(finalWidth);
+        stage.setHeight(finalHeight);
+
+        // 2. Apply Coordinates with Multi-Monitor Bounds Check
+        if (uiPrefsX != null && uiPrefsY != null && !Double.isNaN(uiPrefsX) && !Double.isNaN(uiPrefsY)) {
+            if (!Screen.getScreensForRectangle(uiPrefsX, uiPrefsY, finalWidth, finalHeight).isEmpty()) {
+                stage.setX(uiPrefsX);
+                stage.setY(uiPrefsY);
+                return; // Successfully placed on an active screen
+            } else {
+                LOGGER.warn("Saved window coordinates for {} were off-screen. Re-centering.",
+                        isDashboard ? "Dashboard" : "Settings");
+            }
+        }
+
+        // Fallback: Force center on the Primary Screen (ignores current monitor)
+        Rectangle2D primaryBounds = Screen.getPrimary().getVisualBounds();
+        stage.setX(primaryBounds.getMinX() + (primaryBounds.getWidth() - finalWidth) / 2);
+        stage.setY(primaryBounds.getMinY() + (primaryBounds.getHeight() - finalHeight) / 2);
+    }
+
+    public void resetWindowSizeAndPosition() {
+        Platform.runLater(() -> {
+            LOGGER.info("Resetting window layout to defaults.");
+            uiPrefs = new UiPrefs(); // Wipe memory
+            dashboardShownOnce = dashboardStage != null && dashboardStage.isShowing();
+            settingsShownOnce = settingsStage != null && settingsStage.isShowing();
+
+            CompletableFuture.runAsync(() -> {
+                UiPrefsStore.getInstance().persistUiPrefs(new UiPrefs());
+            }).exceptionally(e -> {
+                LOGGER.warn("Failed to clear ui_prefs.", e);
+                return null;
+            });
+
+            Consumer<Stage> snapToPrimaryCenter = (stage) -> {
+                if (stage == null)
+                    return;
+
+                Region root = (Region) stage.getScene().getRoot();
+                double w = root.getPrefWidth();
+                double h = root.getPrefHeight();
+
+                stage.setWidth(w);
+                stage.setHeight(h);
+
+                Rectangle2D primaryBounds = Screen.getPrimary().getVisualBounds();
+                stage.setX(primaryBounds.getMinX() + (primaryBounds.getWidth() - w) / 2);
+                stage.setY(primaryBounds.getMinY() + (primaryBounds.getHeight() - h) / 2);
+            };
+
+            snapToPrimaryCenter.accept(dashboardStage);
+            snapToPrimaryCenter.accept(settingsStage);
+
+        });
+    }
+
+    public void preloadDashboard() {
+        if (dashboardStage != null) {
+            LOGGER.info("Pre-rendering dashboard in the background...");
+            dashboardStage.setOpacity(0);
+            dashboardStage.show();
+            dashboardStage.hide();
+            dashboardStage.setOpacity(1);
+        }
+    }
+
+    public void preloadSettings() {
+        if (settingsStage != null) {
+            LOGGER.info("Pre-rendering settings in the background...");
+            settingsStage.setOpacity(0);
+            settingsStage.show();
+            settingsStage.hide();
+            settingsStage.setOpacity(1);
+        }
+    }
+
+    public void enableWindowPersistence() {
+        LOGGER.info("Enabling window state persistence listeners.");
+        if (dashboardStage != null) {
+            dashboardStage.setOnHidden(e -> {
+                if (!dashboardShownOnce) {
+                    return;
+                }
+                saveUiPrefsAsync();
+            });
+        }
+
+        if (settingsStage != null) {
+            settingsStage.setOnHidden(e -> {
+                if (!settingsShownOnce) {
+                    return;
+                }
+                saveUiPrefsAsync();
+            });
+        }
     }
 }
