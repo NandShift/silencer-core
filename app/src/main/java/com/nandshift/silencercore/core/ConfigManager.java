@@ -72,7 +72,6 @@ public class ConfigManager {
     private static final String KEY_DEFAULT_AUTO_START = "default.auto.start";
     private static final String KEY_DEFAULT_DASHBOARD_REFRESH_INTERVAL = "default.dashboard.refresh.interval";
     private static final int DEFAULT_DASHBOARD_REFRESH_INTERVAL = 2000;
-    private static final String KEY_DEFAULT_GLOBAL_HOTKEY = "default.global.hotkey";
     private static final String KEY_DEFAULT_AUTO_FREEZE_ON_TARGET = "default.auto.freeze.on.target";
     private static final String KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL = "default.autofreeze.monitoring.interval";
     private static final int DEFAULT_AUTOFREEZE_MONITORING_INTERVAL = 15;
@@ -125,7 +124,6 @@ public class ConfigManager {
     private Language language;
     private boolean autoStart;
     private int dashboardRefreshInterval;
-    private String globalHotkey; // pro
     private boolean autoFreezeOnTarget; // pro
     private int autoFreezeMonitoringInterval; // pro
     private int autoFreezeStartupDelay; // pro
@@ -234,7 +232,6 @@ public class ConfigManager {
         this.autoStart = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_START));
         this.dashboardRefreshInterval = MiscHelper.getSafeIntProperty(KEY_DEFAULT_DASHBOARD_REFRESH_INTERVAL,
                 DEFAULT_DASHBOARD_REFRESH_INTERVAL);
-        this.globalHotkey = properties.getString(KEY_DEFAULT_GLOBAL_HOTKEY);
         this.autoFreezeOnTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_FREEZE_ON_TARGET));
         this.autoFreezeMonitoringInterval = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL,
                 DEFAULT_AUTOFREEZE_MONITORING_INTERVAL);
@@ -313,8 +310,6 @@ public class ConfigManager {
                 this.language = MiscHelper.getEnumFromString(Language.class, dto.getLanguage(), DEFAULT_LANGUAGE);
                 this.autoStart = dto.isAutoStart();
                 this.dashboardRefreshInterval = validateDashboardRefreshInterval(dto.getDashboardRefreshInterval());
-                this.globalHotkey = dto.getGlobalHotkey() != null ? dto.getGlobalHotkey()
-                        : properties.getString(KEY_DEFAULT_GLOBAL_HOTKEY);
                 this.autoFreezeOnTarget = dto.isAutoFreezeOnTarget();
                 this.autoFreezeMonitoringInterval = validateAutoFreezeMonitoringInterval(
                         dto.getAutoFreezeMonitoringInterval());
@@ -371,7 +366,6 @@ public class ConfigManager {
         dto.setLanguage(this.language.name());
         dto.setAutoStart(this.autoStart);
         dto.setDashboardRefreshInterval(this.dashboardRefreshInterval);
-        dto.setGlobalHotkey(this.globalHotkey);
         dto.setAutoFreezeOnTarget(this.autoFreezeOnTarget);
         dto.setAutoFreezeMonitoringInterval(this.autoFreezeMonitoringInterval);
         dto.setAutoFreezeStartupDelay(this.autoFreezeStartupDelay);
@@ -467,7 +461,6 @@ public class ConfigManager {
 
     public void resetProTierConfig() {
         this.theme = MiscHelper.getEnumFromString(Theme.class, properties.getString(KEY_DEFAULT_THEME), DEFAULT_THEME);
-        this.globalHotkey = properties.getString(KEY_DEFAULT_GLOBAL_HOTKEY);
         this.autoFreezeOnTarget = Boolean.parseBoolean(properties.getString(KEY_DEFAULT_AUTO_FREEZE_ON_TARGET));
         this.autoFreezeMonitoringInterval = MiscHelper.getSafeIntProperty(KEY_DEFAULT_AUTOFREEZE_MONITORING_INTERVAL,
                 DEFAULT_AUTOFREEZE_MONITORING_INTERVAL);
@@ -556,10 +549,6 @@ public class ConfigManager {
                 dto.setDashboardRefreshInterval(config.getDashboardRefreshInterval());
             else
                 dto.setDashboardRefreshInterval(this.dashboardRefreshInterval);
-            if (config.getGlobalHotkey() != null)
-                dto.setGlobalHotkey(config.getGlobalHotkey());
-            else
-                dto.setGlobalHotkey(this.globalHotkey);
             if (config.getAutoFreezeOnTarget() != null)
                 dto.setAutoFreezeOnTarget(config.getAutoFreezeOnTarget());
             else
@@ -631,8 +620,6 @@ public class ConfigManager {
                     this.autoStart = config.getAutoStart();
                 if (config.getDashboardRefreshInterval() != null)
                     this.dashboardRefreshInterval = config.getDashboardRefreshInterval();
-                if (config.getGlobalHotkey() != null)
-                    this.globalHotkey = config.getGlobalHotkey();
                 if (config.getAutoFreezeOnTarget() != null)
                     this.autoFreezeOnTarget = config.getAutoFreezeOnTarget();
                 if (config.getAutoFreezeMonitoringInterval() != null)
@@ -816,10 +803,6 @@ public class ConfigManager {
 
     public int getDashboardRefreshInterval() {
         return dashboardRefreshInterval;
-    }
-
-    public String getGlobalHotkey() {
-        return globalHotkey;
     }
 
     public boolean isAutoFreezeOnTarget() {

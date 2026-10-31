@@ -120,10 +120,6 @@ public class SettingsController extends BaseController {
     @FXML
     private ComboBox<EnumKeyValuePair<Theme>> themeComboBox;
     @FXML
-    private FontIcon globalHotkeyLockIcon;
-    @FXML
-    private TextField globalHotkeyField;
-    @FXML
     private FontIcon autoFreezeLockIcon;
     @FXML
     private CheckBox autoFreezeToggle;
@@ -279,7 +275,6 @@ public class SettingsController extends BaseController {
         dashboardRefreshSlider.setValue(configManager.getDashboardRefreshInterval());
         dashboardRefreshValueLabel
                 .setText(String.format(DASHBOARD_REFRESH_VALUE_FORMAT, dashboardRefreshSlider.getValue()));
-        globalHotkeyField.setText(configManager.getGlobalHotkey());
         autoFreezeToggle.setSelected(configManager.isAutoFreezeOnTarget());
         autoRamDropToggle.setSelected(configManager.isAutoRamDrop());
         panicResumeInclTelemetryToggle.setSelected(configManager.isPanicResumeInclTelemetry());
@@ -304,7 +299,6 @@ public class SettingsController extends BaseController {
     private void setupFreemiumLocks() {
         proFeatures = new Node[] {
                 themeComboBox,
-                globalHotkeyField,
                 autoFreezeToggle,
                 autoRamDropToggle,
                 panicResumeInclTelemetryToggle,
@@ -313,7 +307,6 @@ public class SettingsController extends BaseController {
         };
         proFeaturesLockIcons = new Node[] {
                 themeLockIcon,
-                globalHotkeyLockIcon,
                 autoFreezeLockIcon,
                 autoRamDropLockIcon,
                 addTelemetryProcessLockIcon,
@@ -574,7 +567,6 @@ public class SettingsController extends BaseController {
         config.setLanguage(languageComboBox.getSelectionModel().getSelectedItem().getKey());
         config.setAutoStart(autoStartToggle.isSelected());
         config.setDashboardRefreshInterval((int) dashboardRefreshSlider.getValue());
-        config.setGlobalHotkey(globalHotkeyField.getText());
         config.setAutoFreezeOnTarget(autoFreezeToggle.isSelected());
         config.setAutoRamDrop(autoRamDropToggle.isSelected());
         config.setPanicResumeInclTelemetry(panicResumeInclTelemetryToggle.isSelected());
@@ -703,7 +695,6 @@ public class SettingsController extends BaseController {
         }
         Theme theme = configManager.getTheme();
         themeComboBox.getSelectionModel().select(new EnumKeyValuePair<>(theme));
-        globalHotkeyField.setText(configManager.getGlobalHotkey());
         autoFreezeToggle.setSelected(configManager.isAutoFreezeOnTarget());
         autoRamDropToggle.setSelected(configManager.isAutoRamDrop());
         panicResumeInclTelemetryToggle.setSelected(configManager.isPanicResumeInclTelemetry());

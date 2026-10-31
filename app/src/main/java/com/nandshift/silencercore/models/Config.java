@@ -16,7 +16,6 @@ public class Config {
     private Language language;
     private Boolean autoStart;
     private Integer dashboardRefreshInterval;
-    private String globalHotkey; // pro
     private Boolean autoFreezeOnTarget; // pro
     private Integer autoFreezeMonitoringInterval; // pro
     private Integer autoFreezeStartupDelay; // pro
@@ -66,14 +65,6 @@ public class Config {
 
     public void setDashboardRefreshInterval(Integer dashboardRefreshInterval) {
         this.dashboardRefreshInterval = dashboardRefreshInterval;
-    }
-
-    public String getGlobalHotkey() {
-        return globalHotkey;
-    }
-
-    public void setGlobalHotkey(String globalHotkey) {
-        this.globalHotkey = globalHotkey;
     }
 
     public Boolean getAutoFreezeOnTarget() {

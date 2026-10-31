@@ -88,14 +88,6 @@
                                     <Label fx:id="dashboardRefreshValueLabel" style="-fx-font-family: monospace;" />
                                 </HBox>
 
-                                <VBox GridPane.rowIndex="4" GridPane.columnIndex="0" spacing="2">
-                                    <HBox style="-fx-alignment: center-left;" spacing="5">
-                                        <Label text="%settings.general.globalhotkey.label.text" />
-                                        <FontIcon fx:id="globalHotkeyLockIcon" iconLiteral="fltfal-lock-24" styleClass="freemium-lock-fonticon" />
-                                    </HBox>
-                                    <Label text="%settings.general.globalhotkey.note.text" style="-fx-font-size: 11px; -fx-text-fill: -color-fg-muted;" wrapText="true" minHeight="-Infinity"/>
-                                </VBox>
-                                <TextField fx:id="globalHotkeyField" promptText="%settings.general.globalhotkey.textfield.prompttext" prefWidth="200" maxWidth="200" GridPane.rowIndex="4" GridPane.columnIndex="1" GridPane.valignment="TOP" />
                             </GridPane>
 
                             <Separator />

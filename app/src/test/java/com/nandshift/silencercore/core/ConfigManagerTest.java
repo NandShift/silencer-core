@@ -165,7 +165,6 @@ public class ConfigManagerTest {
         ConfigManager manager = ConfigManager.getInstance();
         manager.resetProTierConfig();
         assertNotNull(manager.getTheme());
-        assertNotNull(manager.getGlobalHotkey());
     }
 
     @Test
@@ -177,7 +176,6 @@ public class ConfigManagerTest {
         config.setLanguage(Language.JA);
         config.setAutoStart(true);
         config.setDashboardRefreshInterval(3000);
-        config.setGlobalHotkey("Ctrl+Shift+F");
         config.setAutoFreezeOnTarget(true);
         config.setAutoRamDrop(true);
         config.setPanicResumeInclTelemetry(true);
@@ -195,7 +193,6 @@ public class ConfigManagerTest {
         assertEquals(Language.JA, manager.getLanguage());
         assertTrue(manager.isAutoStart());
         assertEquals(3000, manager.getDashboardRefreshInterval());
-        assertEquals("Ctrl+Shift+F", manager.getGlobalHotkey());
         assertTrue(manager.isAutoFreezeOnTarget());
         assertTrue(manager.isAutoRamDrop());
         assertTrue(manager.isPanicResumeInclTelemetry());

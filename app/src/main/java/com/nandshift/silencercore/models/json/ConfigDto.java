@@ -19,7 +19,6 @@ public class ConfigDto {
     private String language;
     private boolean autoStart;
     private int dashboardRefreshInterval;
-    private String globalHotkey; // pro
     private boolean autoFreezeOnTarget; // pro
     private int autoFreezeMonitoringInterval; // pro
     private int autoFreezeStartupDelay; // pro
@@ -69,14 +68,6 @@ public class ConfigDto {
 
     public void setDashboardRefreshInterval(int dashboardRefreshInterval) {
         this.dashboardRefreshInterval = dashboardRefreshInterval;
-    }
-
-    public String getGlobalHotkey() {
-        return globalHotkey;
-    }
-
-    public void setGlobalHotkey(String globalHotkey) {
-        this.globalHotkey = globalHotkey;
     }
 
     public boolean isAutoFreezeOnTarget() {
@@ -215,7 +206,6 @@ public class ConfigDto {
         result = prime * result + ((language == null) ? 0 : language.hashCode());
         result = prime * result + (autoStart ? 1231 : 1237);
         result = prime * result + dashboardRefreshInterval;
-        result = prime * result + ((globalHotkey == null) ? 0 : globalHotkey.hashCode());
         result = prime * result + (autoFreezeOnTarget ? 1231 : 1237);
         result = prime * result + autoFreezeMonitoringInterval;
         result = prime * result + autoFreezeStartupDelay;
@@ -257,11 +247,6 @@ public class ConfigDto {
         if (autoStart != other.autoStart)
             return false;
         if (dashboardRefreshInterval != other.dashboardRefreshInterval)
-            return false;
-        if (globalHotkey == null) {
-            if (other.globalHotkey != null)
-                return false;
-        } else if (!globalHotkey.equals(other.globalHotkey))
             return false;
         if (autoFreezeOnTarget != other.autoFreezeOnTarget)
             return false;
@@ -319,7 +304,7 @@ public class ConfigDto {
     @Override
     public String toString() {
         return "ConfigDto [theme=" + theme + ", language=" + language + ", autoStart=" + autoStart
-                + ", dashboardRefreshInterval=" + dashboardRefreshInterval + ", globalHotkey=" + globalHotkey
+                + ", dashboardRefreshInterval=" + dashboardRefreshInterval
                 + ", autoFreezeOnTarget=" + autoFreezeOnTarget + ", autoFreezeMonitoringInterval="
                 + autoFreezeMonitoringInterval + ", autoFreezeStartupDelay=" + autoFreezeStartupDelay
                 + ", autoRamDrop=" + autoRamDrop + ", ramDropDelaySeconds=" + ramDropDelaySeconds
