@@ -209,14 +209,18 @@ public class WindowManager {
         LOGGER.info("Dashboard stage has been built.");
     }
 
-    public synchronized void startSystemTray() {
+    public void setUpSystemTray(Runnable callback) {
         if (windowsSystemTray == null) {
             windowsSystemTray = WindowsSystemTray.getInstance();
             windowsSystemTray.setUp(Kernel32.getInstance(), User32.getInstance(), Shell32.getInstance(),
                     this::systemTrayExceptionHandler);
-        } else if (windowsSystemTray.isRunning()) {
-            return;
+            windowsSystemTray.setOsShutdownCallback(callback);
         }
+    }
+
+    public synchronized void startSystemTray() {
+        if (windowsSystemTray == null || windowsSystemTray.isRunning())
+            return;
         windowsSystemTray.start();
     }
 

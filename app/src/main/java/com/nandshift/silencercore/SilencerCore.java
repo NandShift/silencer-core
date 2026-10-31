@@ -105,6 +105,8 @@ public class SilencerCore extends Application {
     private SystemController systemController;
     private WindowManager windowManager;
 
+    private final AtomicBoolean isDisposed = new AtomicBoolean(false);
+
     public static void main(String[] args) {
         if (args.length > 0 && args[0].equals("--uninstall-cleanup")) {
             boolean isUpgrade = args.length > 1 && args[1].equals("--is-upgrade");
@@ -140,6 +142,7 @@ public class SilencerCore extends Application {
         }
         LOGGER.info("Starting SilencerCore");
         try {
+            registerShutdownHook();
             Platform.setImplicitExit(false);
             initializeSingletons(true);
             preloadFontIcon();
@@ -150,6 +153,7 @@ public class SilencerCore extends Application {
             windowManager.preloadDashboard();
             windowManager.preloadSettings();
             windowManager.enableWindowPersistence();
+            windowManager.setUpSystemTray(() -> this.dispose(true));
             windowManager.startSystemTray();
 
         } catch (InitializeException e) {
@@ -165,18 +169,34 @@ public class SilencerCore extends Application {
 
     @Override
     public void stop() throws Exception {
-        LOGGER.info("Stopping SilencerCore");
-        try {
-            if (windowManager != null) {
-                windowManager.saveUiPrefsSync();
-            }
-            if (systemController != null)
-                systemController.dispose();
-            if (windowManager != null)
-                windowManager.stopSystemTray();
-        } catch (Throwable e) {
-            LOGGER.error("Failed to stop system tray", e);
+        LOGGER.info("JavaFX stopping Silencer Core...");
+        if (windowManager != null) {
+            windowManager.saveUiPrefsSync();
         }
+        dispose(false);
+    }
+
+    private void dispose(boolean isOsShutdown) {
+        if (isDisposed.compareAndSet(false, true)) {
+            try {
+                LOGGER.info("Executing shutdown cleanup...");
+                if (systemController != null)
+                    systemController.dispose();
+                if (!isOsShutdown && windowManager != null)
+                    windowManager.stopSystemTray();
+                LOGGER.info("Shutdown cleanup completed. Stopping LoggerContext.");
+                ((LoggerContext) LoggerFactory.getILoggerFactory()).stop();
+            } catch (Throwable e) {
+                LOGGER.error("Unexpected error happened while shutting down", e);
+            }
+        }
+    }
+
+    private void registerShutdownHook() {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            LOGGER.info("JVM ShutdownHook is called.");
+            dispose(true);
+        }, "NandShift-SilencerCore-ShutdownHook"));
     }
 
     private static void checkOS() {

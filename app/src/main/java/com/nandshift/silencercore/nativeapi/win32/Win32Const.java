@@ -490,7 +490,9 @@ public final class Win32Const {
         WM_APP(0x8000),
         WM_CLOSE(0x0010),
         TRAY_ICON_MSG(WM_APP.value + 1),
+        WM_QUERYENDSESSION(0x0011),
         WM_QUIT(0x0012),
+        WM_ENDSESSION(0x0016),
         WM_LBUTTONUP(0x0202),
         WM_RBUTTONUP(0x0205),
         ;

@@ -97,10 +97,16 @@ public class WindowsSystemTray {
 
     private CheckForUpdateService checkForUpdateService;
 
+    private Runnable osShutdownCallback;
+
     private static final WindowsSystemTray INSTANCE = new WindowsSystemTray();
 
     public static WindowsSystemTray getInstance() {
         return INSTANCE;
+    }
+
+    public void setOsShutdownCallback(Runnable callback) {
+        this.osShutdownCallback = callback;
     }
 
     public void setUp(Kernel32 kernel32, User32 user32, Shell32 shell32,
@@ -315,6 +321,21 @@ public class WindowsSystemTray {
 
             WindowMessage msg = WindowMessage.valueOf(uMsg);
             switch (msg) {
+                case WM_QUERYENDSESSION -> {
+                    LOGGER.info("Windows broadcasted WM_QUERYENDSESSION. OS is shutting down.");
+                    if (osShutdownCallback != null) {
+                        osShutdownCallback.run();
+                    }
+                    Platform.runLater(Platform::exit);
+                    return 1;
+                }
+                case WM_ENDSESSION -> {
+                    if (wParam != 0) {
+                        LOGGER.info("Windows broadcasted WM_ENDSESSION. Terminating JVM immediately.");
+                        System.exit(0);
+                    }
+                    return 0;
+                }
                 case TRAY_ICON_MSG -> {
                     // For tray icons, the actual mouse event is packed into the lower 16 bits of lParam
                     int aMouseMessage = (int) (lParam & 0xFFFF);

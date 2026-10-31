@@ -12,6 +12,7 @@ package com.nandshift.silencercore;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.foreign.Arena;
@@ -27,12 +28,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
+import org.slf4j.LoggerFactory;
 
 import com.nandshift.silencercore.core.ConfigManager;
 import com.nandshift.silencercore.helper.MiscHelper;
 import com.nandshift.silencercore.nativeapi.win32.Kernel32;
 import com.nandshift.silencercore.nativeapi.win32.Shell32;
 import com.nandshift.silencercore.nativeapi.win32.Win32Const;
+
+import ch.qos.logback.classic.LoggerContext;
 
 public class SilencerCoreTest {
 
@@ -241,6 +245,7 @@ public class SilencerCoreTest {
         assertThat(registered).isFalse();
     }
 
+    @SuppressWarnings("null")
     @Test
     void testDeleteApplicationDataWithTempDirectory() throws Throwable {
         // Create a temporary directory to act as LOCALAPPDATA
@@ -257,9 +262,13 @@ public class SilencerCoreTest {
         // Ensure no exception is thrown
         deleteApplicationDataMethod.invoke(null);
 
-        // Wait, deleting application data will stop the LoggerContext! 
-        // This could affect other tests if they rely on the same logger.
-        // We can just verify if it didn't throw an error. But let's check if tempDir is gone.
+        LoggerContext mockLoggerContext = mock(LoggerContext.class);
+        try (MockedStatic<LoggerFactory> mockedLoggerFactory = mockStatic(LoggerFactory.class)) {
+            mockedLoggerFactory.when(LoggerFactory::getILoggerFactory).thenReturn(mockLoggerContext);
+            deleteApplicationDataMethod.invoke(null);
+        }
+
+        verify(mockLoggerContext).stop();
         assertThat(Files.exists(tempDir)).isFalse();
     }
 }
