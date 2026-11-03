@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import com.nandshift.silencercore.SilencerCore;
 import com.nandshift.silencercore.helper.MiscHelper;
-import com.nandshift.silencercore.models.ActiveRules;
+import com.nandshift.silencercore.models.InitialLocalRulesResult;
 
 public class DefinitionUpdaterTest {
 
@@ -44,16 +44,17 @@ public class DefinitionUpdaterTest {
         CustomHttpClient customClient = mock(CustomHttpClient.class);
         HttpClient httpClient = mock(HttpClient.class);
         HttpResponse<String> response = mock(HttpResponse.class);
+        SystemState systemState = mock(SystemState.class);
 
         when(customClient.getClient()).thenReturn(httpClient);
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(response);
         when(response.statusCode()).thenReturn(404); // force fallback
 
-        DefinitionUpdater.initialize(customClient);
+        DefinitionUpdater.initialize(customClient, systemState);
         DefinitionUpdater updater = DefinitionUpdater.getInstance();
 
-        ActiveRules rules = updater.loadInitialRulesSync();
-        assertNotNull(rules);
+        InitialLocalRulesResult result = updater.loadInitialLocalRules();
+        assertNotNull(result.rules());
     }
 
 }

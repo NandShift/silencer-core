@@ -257,17 +257,18 @@ public class SilencerCore extends Application {
 
     private static void initializeSingletons(boolean inclUI) throws InitializeException {
         LOGGER.info("Initializing Singletons");
-        LicenseService.initialize();
         ConfigManager.initializeForProxySettings();
         CustomHttpClient.initialize(ConfigManager.getInstanceForProxySettings());
-        DefinitionUpdater.initialize(CustomHttpClient.getInstance());
-        RuleEngine.initialize(LicenseService.getInstance(), DefinitionUpdater.getInstance(),
-                SpNative.getInstance(), Kernel32.getInstance());
-        ConfigManager.initialize(LicenseService.getInstance(), RuleEngine.getInstance());
+        LicenseService.initialize();
         SystemState.initialize(LicenseService.getInstance(), Advapi32.getInstance(), Kernel32.getInstance());
+        DefinitionUpdater.initialize(CustomHttpClient.getInstance(), SystemState.getInstance());
+        TelemetryBlocker.initialize(RuleEngine.getInstanceForTelemetryBlocker(), Advapi32.getInstance(),
+                Kernel32.getInstance(), SpNative.getInstance());
+        RuleEngine.initialize(LicenseService.getInstance(), DefinitionUpdater.getInstance(),
+                SystemState.getInstance(), TelemetryBlocker.getInstance(), SpNative.getInstance(),
+                Kernel32.getInstance());
+        ConfigManager.initialize(LicenseService.getInstance(), RuleEngine.getInstance());
         AppVersionChecker.initialize(CustomHttpClient.getInstance(), SystemState.getInstance());
-        TelemetryBlocker.initialize(RuleEngine.getInstance(), Advapi32.getInstance(), Kernel32.getInstance(),
-                SpNative.getInstance());
         ProcessAssetFetcher.initialize(Kernel32.getInstance(), Shell32.getInstance(),
                 User32.getInstance(), Gdi32.getInstance(), Version.getInstance());
         ProcessManager.initialize(ConfigManager.getInstance(), RuleEngine.getInstance(),
@@ -276,8 +277,8 @@ public class SilencerCore extends Application {
                 ProcessAssetFetcher.getInstance());
         if (inclUI) {
             UiPrefsStore.initialize();
-            CheckForUpdateService.initialize(LicenseService.getInstance(), DefinitionUpdater.getInstance(),
-                    RuleEngine.getInstance(), ConfigManager.getInstance(), AppVersionChecker.getInstance());
+            CheckForUpdateService.initialize(SystemState.getInstance(), LicenseService.getInstance(), DefinitionUpdater.getInstance(),
+                    RuleEngine.getInstance(), ConfigManager.getInstance(), AppVersionChecker.getInstance(), User32.getInstance());
             DashboardRefreshService.initialize(ConfigManager.getInstance(), SystemControllerLocator.getController());
         }
         LOGGER.info("Singletons Initialized");

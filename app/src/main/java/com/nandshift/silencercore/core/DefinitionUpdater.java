@@ -45,6 +45,7 @@ import com.nandshift.silencercore.exceptions.InitializeException;
 import com.nandshift.silencercore.helper.CaseInsensitiveLinkedHashMap;
 import com.nandshift.silencercore.helper.MiscHelper;
 import com.nandshift.silencercore.models.ActiveRules;
+import com.nandshift.silencercore.models.InitialLocalRulesResult;
 import com.nandshift.silencercore.models.OSStructSize;
 import com.nandshift.silencercore.models.RegistryRule;
 import com.nandshift.silencercore.models.TelemetryTask;
@@ -74,6 +75,7 @@ public class DefinitionUpdater {
     public static final String VERSION_ERROR = "ERROR";
 
     private CustomHttpClient customHttpClient;
+    private SystemState systemState;
     private JsonAdapter<RuleDefinitionDto> ruleAdapter;
     private JsonAdapter<VersionDto> versionAdapter;
     private ResourceBundle properties;
@@ -91,10 +93,12 @@ public class DefinitionUpdater {
     }
 
     @SuppressWarnings("null")
-    public static void initialize(CustomHttpClient customHttpClient) throws InitializeException {
+    public static void initialize(CustomHttpClient customHttpClient, SystemState systemState)
+            throws InitializeException {
         try {
             LOGGER.info("Initializing DefinitionUpdater...");
             INSTANCE.customHttpClient = customHttpClient;
+            INSTANCE.systemState = systemState;
             Moshi moshi = new Moshi.Builder().build();
             INSTANCE.ruleAdapter = moshi.adapter(RuleDefinitionDto.class).lenient();
             INSTANCE.versionAdapter = moshi.adapter(VersionDto.class);
@@ -143,7 +147,7 @@ public class DefinitionUpdater {
                 }
             }
         }
-        
+
         List<TelemetryTask> telemetryTasks = new ArrayList<>();
         if (dto.getTelemetry_tasks() != null) {
             for (TelemetryTaskDto task : dto.getTelemetry_tasks()) {
@@ -265,15 +269,11 @@ public class DefinitionUpdater {
     }
 
     /**
-     * Prioritizes cache. 
-     * Blocks until rules are loaded (from Cache, Remote, or Embedded).
+     * Loads local rules on startup (from local encrypted cache if valid, otherwise embedded defaults)
+     * without making network calls.
      */
-    public ActiveRules loadInitialRulesSync() {
+    public InitialLocalRulesResult loadInitialLocalRules() {
         Path cachePath = Paths.get(getCacheFilePath());
-        int retentionHours = MiscHelper.getSafeIntProperty(KEY_RULES_CACHE_RETENTION_HOURS,
-                DEFAULT_RULES_CACHE_RETENTION_HOURS);
-
-        // 1. Check Cache Validity
         if (Files.exists(cachePath))
             LOGGER.info("Local rules cache exists.");
         else
@@ -282,34 +282,13 @@ public class DefinitionUpdater {
         RuleDefinitionDto cachedDto = loadLocalCache();
         int version = cachedDto != null ? MiscHelper.extractNumber(cachedDto.getVersion()) : -1;
         if (version > -1) {
-            if (!isCacheExpired(cachePath, retentionHours)) {
-                LOGGER.info("Cache is still within retention period. Loading local rules({}).",
-                        version);
-                return filterRulesByOS(cachedDto);
-            } else {
-                LOGGER.info("Rules cache has expired. Checking remote version...");
-                if (version >= fetchRemoteVersion()) {
-                    LOGGER.info("Rules({}) are still up to date. Using local cache. Cache file timestamp updated.",
-                            version);
-                    touchCacheFile(cachePath);
-                    return filterRulesByOS(cachedDto);
-                }
-            }
+            LOGGER.info("Loading local cached rules ({}).", version);
+            return new InitialLocalRulesResult(filterRulesByOS(cachedDto), true);
         } else {
             LOGGER.warn("Local rules cache is not available.");
         }
 
-        // 2. Fetch Remote Data
-        RuleDefinitionDto networkDto = fetchRemoteRules(true);
-        if (networkDto != null) {
-            LOGGER.info("Rules({}) are downloaded from the cloud. ",
-                    MiscHelper.extractNumber(networkDto.getVersion()));
-            return filterRulesByOS(networkDto);
-        }
-
-        // 3. Final Fallback: Embedded Rules
-        LOGGER.warn("Falling back to embedded basic rules.");
-        return loadEmbeddedDefaults();
+        return new InitialLocalRulesResult(loadEmbeddedDefaults(), false);
     }
 
     private void touchCacheFile(Path cachePath) {
@@ -321,41 +300,68 @@ public class DefinitionUpdater {
     }
 
     /**
-     * The method is called by the background UpdateService. 
-     * Compares versions and fetches new rules if available.
-     * Returns the new ActiveRules if updated, or null if no update is needed.
+     * Called by the background CheckForUpdateService.
+     * Respects local cache retention unless forceRemoteCheck is true (e.g., manual check).
      */
-    public ActiveRules checkForUpdates() throws DefinitionUpdaterException {
+    public ActiveRules checkForUpdates(boolean forceRemoteCheck) throws DefinitionUpdaterException {
+        if (!systemState.isAdmin()) {
+            return null;
+        }
+        
+        Path cachePath = Paths.get(getCacheFilePath());
+        int retentionHours = MiscHelper.getSafeIntProperty(KEY_RULES_CACHE_RETENTION_HOURS,
+                DEFAULT_RULES_CACHE_RETENTION_HOURS);
+        boolean cacheExists = Files.exists(cachePath);
 
-        int version = RuleEngine.getInstance().getActiveRuleVersion();
-        int remoteVersionNumber = fetchRemoteVersion();
-        if (remoteVersionNumber > -1) {
-            if (version >= remoteVersionNumber) {
-                LOGGER.info("Current active rules are up to date. ({})", version);
-                return null;
+        if (cacheExists && !forceRemoteCheck && !isCacheExpired(cachePath, retentionHours)) {
+            LOGGER.info("Local rules cache is still valid (within {}h retention); skipping remote rule check.",
+                    retentionHours);
+            return null;
+        }
+
+        if (cacheExists) {
+            int version = RuleEngine.getInstance().getActiveRuleVersion();
+            int remoteVersionNumber = fetchRemoteVersion();
+            if (remoteVersionNumber > -1) {
+                if (version >= remoteVersionNumber) {
+                    LOGGER.info("Current active rules are up to date ({}). Renewing cache timestamp.", version);
+                    touchCacheFile(cachePath);
+                    return null;
+                } else {
+                    LOGGER.info("Remote rules are newer than current active rules. remote:{}, current:{}",
+                            remoteVersionNumber,
+                            version);
+                }
             } else {
-                LOGGER.info("Remote rules are newer than current active rules. remote:{}, current:{}",
-                        remoteVersionNumber,
-                        version);
+                throw new DefinitionUpdaterException("Failed to fetch remote rule version from cloud.");
             }
         } else {
-            throw new DefinitionUpdaterException("Failed to fetch remote rule version from cloud.");
+            LOGGER.info("Local rules cache does not exist. Fetching full rules from cloud...");
         }
 
         RuleDefinitionDto networkDto = fetchRemoteRules(true);
         if (networkDto != null) {
-            LOGGER.info("Rules({}) are downloaded from the cloud. ", MiscHelper.extractNumber(networkDto.getVersion()));
+            LOGGER.info("Rules({}) are downloaded from the cloud.", MiscHelper.extractNumber(networkDto.getVersion()));
             return filterRulesByOS(networkDto);
         } else {
             throw new DefinitionUpdaterException("Failed to get remote rules dto from cloud.");
         }
     }
 
+    public boolean isCacheMissingOrExpired() {
+        Path cachePath = Paths.get(getCacheFilePath());
+        int retentionHours = MiscHelper.getSafeIntProperty(KEY_RULES_CACHE_RETENTION_HOURS,
+                DEFAULT_RULES_CACHE_RETENTION_HOURS);
+        return isCacheExpired(cachePath, retentionHours);
+    }
+
     private String determineRulesUrl() {
         return properties.getString(KEY_RULES_URL);
     }
 
-    static {DefinitionUpdater.z("2704ac1432098002");}
+    static {
+        DefinitionUpdater.z("2704ac1432098002");
+    }
 
     public static void z(String s) {
         if (q == null)
@@ -412,7 +418,9 @@ public class DefinitionUpdater {
         return null;
     }
 
-    static {DefinitionUpdater.z("2f13990689018911");}
+    static {
+        DefinitionUpdater.z("2f13990689018911");
+    }
 
     private RuleDefinitionDto fetchRemoteRules(boolean saveToCache) {
         LOGGER.info("Fetching full rules from cloud...");

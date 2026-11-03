@@ -587,6 +587,9 @@ public class MainDashboardController extends BaseController {
         MenuItem updateItem = new MenuItem(resources.getString("ctxmenu.checkforupdates"));
         updateItem.setGraphic(new FontIcon("fltral-arrow-clockwise-24"));
         updateItem.setOnAction(e -> handleCheckForUpdates());
+        if (!systemState.isAdmin()) {
+            updateItem.setDisable(true);
+        }
 
         MenuItem helpItem = new MenuItem(resources.getString("ctxmenu.help"));
         helpItem.setGraphic(new FontIcon("fltrmz-question-circle-24"));

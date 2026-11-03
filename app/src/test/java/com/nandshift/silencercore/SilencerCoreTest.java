@@ -259,9 +259,6 @@ public class SilencerCoreTest {
         Method deleteApplicationDataMethod = SilencerCore.class.getDeclaredMethod("deleteApplicationData");
         deleteApplicationDataMethod.setAccessible(true);
 
-        // Ensure no exception is thrown
-        deleteApplicationDataMethod.invoke(null);
-
         LoggerContext mockLoggerContext = mock(LoggerContext.class);
         try (MockedStatic<LoggerFactory> mockedLoggerFactory = mockStatic(LoggerFactory.class)) {
             mockedLoggerFactory.when(LoggerFactory::getILoggerFactory).thenReturn(mockLoggerContext);

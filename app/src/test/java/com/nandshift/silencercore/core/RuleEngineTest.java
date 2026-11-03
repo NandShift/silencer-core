@@ -18,6 +18,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.foreign.MemorySegment;
@@ -31,6 +32,7 @@ import org.junit.jupiter.api.Test;
 
 import com.nandshift.silencercore.models.ActiveRules;
 import com.nandshift.silencercore.models.Config;
+import com.nandshift.silencercore.models.InitialLocalRulesResult;
 import com.nandshift.silencercore.models.KeyValuePair;
 import com.nandshift.silencercore.models.OSStructSize;
 import com.nandshift.silencercore.models.ProcessInfo;
@@ -42,25 +44,25 @@ import com.nandshift.silencercore.nativeapi.win32.struct.Processentry32W;
 
 public class RuleEngineTest {
 
-    @SuppressWarnings("null")
+    private LicenseService licenseService;
+    private DefinitionUpdater definitionUpdater;
+    private SystemState systemState;
+    private TelemetryBlocker telemetryBlocker;
+    private SpNative spNative;
+    private Kernel32 kernel32;
+
     @BeforeEach
     void setUp() throws Throwable {
-        LicenseService licenseService = mock(LicenseService.class);
-        RuleEngine ruleEngine = mock(RuleEngine.class);
-        when(licenseService.isLicenseValid()).thenReturn(true);
-        ConfigManager.initialize(licenseService, ruleEngine);
-    }
-
-    @SuppressWarnings("null")
-    @Test
-    void testInitializeAndDetermineRule() throws Throwable {
-        LicenseService licenseService = mock(LicenseService.class);
-        DefinitionUpdater definitionUpdater = mock(DefinitionUpdater.class);
-        SpNative spNative = mock(SpNative.class);
-        Kernel32 kernel32 = mock(Kernel32.class);
+        licenseService = mock(LicenseService.class);
+        definitionUpdater = mock(DefinitionUpdater.class);
+        systemState = mock(SystemState.class);
+        telemetryBlocker = mock(TelemetryBlocker.class);
+        spNative = mock(SpNative.class);
+        kernel32 = mock(Kernel32.class);
 
         when(licenseService.getLicenseKey()).thenReturn("test-key");
         when(licenseService.isLicenseValid()).thenReturn(true);
+        when(systemState.isAdmin()).thenReturn(true);
 
         Map<String, String> criticalProcesses = new HashMap<>();
         criticalProcesses.put("csrss.exe", "");
@@ -76,7 +78,7 @@ public class RuleEngineTest {
                 criticalProcesses,
                 telemetryProcesses);
 
-        when(definitionUpdater.loadInitialRulesSync()).thenReturn(rules);
+        when(definitionUpdater.loadInitialLocalRules()).thenReturn(new InitialLocalRulesResult(rules, true));
 
         when(kernel32.getCurrentProcessId()).thenReturn(1234);
         MemorySegment dummySnapshot = MemorySegment.ofAddress(999);
@@ -93,7 +95,12 @@ public class RuleEngineTest {
             return true;
         });
 
-        RuleEngine.initialize(licenseService, definitionUpdater, spNative, kernel32);
+        RuleEngine.initialize(licenseService, definitionUpdater, systemState, telemetryBlocker, spNative, kernel32);
+        ConfigManager.initialize(licenseService, RuleEngine.getInstance());
+    }
+
+    @Test
+    void testInitializeAndDetermineRule() throws Throwable {
         RuleEngine engine = RuleEngine.getInstance();
         assertNotNull(engine);
         assertEquals(202601011, engine.getActiveRuleVersion());
@@ -130,7 +137,7 @@ public class RuleEngineTest {
 
     @Test
     void testDetermineRuleCustomSafe() throws Throwable {
-        RuleEngine engine = RuleEngine.getInstance(); // assume initialized from previous test or setup
+        RuleEngine engine = RuleEngine.getInstance();
         Config config = new Config();
         config.setCustomSafeList(List.of(new KeyValuePair<>("safe_app.exe", "safe_app.exe")));
         ConfigManager.getInstance().saveConfig(config);
@@ -159,6 +166,8 @@ public class RuleEngineTest {
     @Test
     void testUpdateActiveRules() throws Throwable {
         RuleEngine engine = RuleEngine.getInstance();
+        when(telemetryBlocker.isTelemetryBlocked()).thenReturn(true);
+
         ActiveRules newRules = new ActiveRules(
                 "2026.02.01.1",
                 new OSStructSize("SYSTEM_PROCESS_INFO_FULL", 256),
@@ -169,9 +178,24 @@ public class RuleEngineTest {
                 new HashMap<>());
         engine.updateActiveRules(newRules);
         assertEquals(202602011, engine.getActiveRuleVersion());
+        verify(telemetryBlocker).blockTelemetry(false);
+        verify(telemetryBlocker).blockTelemetry(true);
 
         // Null or invalid should not change the version
         engine.updateActiveRules(null);
+        assertEquals(202602011, engine.getActiveRuleVersion());
+
+        // Non-admin should not change the version
+        when(systemState.isAdmin()).thenReturn(false);
+        ActiveRules newerRules = new ActiveRules(
+                "2026.03.01.1",
+                new OSStructSize("SYSTEM_PROCESS_INFO_FULL", 256),
+                new HashMap<>(),
+                null,
+                null,
+                new HashMap<>(),
+                new HashMap<>());
+        engine.updateActiveRules(newerRules);
         assertEquals(202602011, engine.getActiveRuleVersion());
     }
 }

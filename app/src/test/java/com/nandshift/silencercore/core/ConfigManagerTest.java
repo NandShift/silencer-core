@@ -37,6 +37,7 @@ import com.nandshift.silencercore.models.Config;
 import com.nandshift.silencercore.models.KeyValuePair;
 import com.nandshift.silencercore.models.Language;
 import com.nandshift.silencercore.models.Theme;
+import com.nandshift.silencercore.nativeapi.win32.Advapi32;
 import com.nandshift.silencercore.nativeapi.win32.Kernel32;
 import com.nandshift.silencercore.nativeapi.win32.SpNative;
 
@@ -50,11 +51,15 @@ public class ConfigManagerTest {
 
     @BeforeAll
     static void setup() throws Exception {
-        LicenseService.initialize();
         ConfigManager.initializeForProxySettings();
         CustomHttpClient.initialize(ConfigManager.getInstanceForProxySettings());
-        DefinitionUpdater.initialize(CustomHttpClient.getInstance());
-        RuleEngine.initialize(LicenseService.getInstance(), DefinitionUpdater.getInstance(), SpNative.getInstance(),
+        LicenseService.initialize();
+        SystemState.initialize(LicenseService.getInstance(), Advapi32.getInstance(), Kernel32.getInstance());
+        DefinitionUpdater.initialize(CustomHttpClient.getInstance(), SystemState.getInstance());
+        TelemetryBlocker.initialize(RuleEngine.getInstanceForTelemetryBlocker(), Advapi32.getInstance(),
+                Kernel32.getInstance(), SpNative.getInstance());
+        RuleEngine.initialize(LicenseService.getInstance(), DefinitionUpdater.getInstance(),
+                SystemState.getInstance(), TelemetryBlocker.getInstance(), SpNative.getInstance(),
                 Kernel32.getInstance());
         ConfigManager.initialize(LicenseService.getInstance(), RuleEngine.getInstance());
         ConfigManager manager = ConfigManager.getInstance();

@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 
 import com.nandshift.silencercore.SilencerCore;
 import com.nandshift.silencercore.core.ConfigManager;
+import com.nandshift.silencercore.core.SystemState;
 import com.nandshift.silencercore.core.UiPrefsStore;
 import com.nandshift.silencercore.models.UiPrefs;
 import com.nandshift.silencercore.nativeapi.win32.Kernel32;
@@ -212,7 +213,7 @@ public class WindowManager {
     public void setUpSystemTray(Runnable callback) {
         if (windowsSystemTray == null) {
             windowsSystemTray = WindowsSystemTray.getInstance();
-            windowsSystemTray.setUp(Kernel32.getInstance(), User32.getInstance(), Shell32.getInstance(),
+            windowsSystemTray.setUp(SystemState.getInstance(), Kernel32.getInstance(), User32.getInstance(), Shell32.getInstance(),
                     this::systemTrayExceptionHandler);
             windowsSystemTray.setOsShutdownCallback(callback);
         }

@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import com.nandshift.silencercore.exceptions.InitializeException;
 import com.nandshift.silencercore.helper.MiscHelper;
 import com.nandshift.silencercore.models.ActiveRules;
+import com.nandshift.silencercore.models.InitialLocalRulesResult;
 import com.nandshift.silencercore.models.OSStructSize;
 import com.nandshift.silencercore.models.ProcessInfo;
 import com.nandshift.silencercore.models.ProcessRule;
@@ -41,19 +42,28 @@ public class RuleEngine {
 
     private LicenseService licenseService;
     private DefinitionUpdater definitionUpdater;
+    private SystemState systemState;
+    private TelemetryBlocker telemetryBlocker;
     private SpNative spNative;
     private Kernel32 kernel32;
 
     private int currentPid;
     private String exeNameOfCurrentProcess;
     private int ppidOfCurrentProcess = -1;
-    private int versionNumber;
-    private OSStructSize osStructSize;
-    private Map<String, String> vbsZeroThreadProcesses;
-    private List<RegistryRule> registryRules;
-    private List<TelemetryTask> telemetryTasks;
-    private Map<String, String> criticalProcesses;
-    private Map<String, String> telemetryProcesses;
+    private volatile int versionNumber;
+    private volatile OSStructSize osStructSize;
+    private volatile Map<String, String> vbsZeroThreadProcesses;
+    private volatile List<RegistryRule> registryRules;
+    private volatile List<TelemetryTask> telemetryTasks;
+    private volatile Map<String, String> criticalProcesses;
+    private volatile Map<String, String> telemetryProcesses;
+
+    /**
+     * This is an exception. Do not use this method for the reference of this inscance.
+     */
+    public static RuleEngine getInstanceForTelemetryBlocker() {
+        return INSTANCE;
+    }
 
     private static final RuleEngine INSTANCE = new RuleEngine();
 
@@ -67,27 +77,27 @@ public class RuleEngine {
     private RuleEngine() {
     }
 
-    public static void initialize(LicenseService licenseService, DefinitionUpdater definitionUpdater, SpNative spNative,
+    public static void initialize(LicenseService licenseService, DefinitionUpdater definitionUpdater, 
+            SystemState systemState, TelemetryBlocker telemetryBlocker, SpNative spNative,
             Kernel32 kernel32) throws InitializeException {
         try {
             LOGGER.info("Initializing RuleEngine...");
             INSTANCE.licenseService = licenseService;
             INSTANCE.definitionUpdater = definitionUpdater;
+            INSTANCE.systemState = systemState;
+            INSTANCE.telemetryBlocker = telemetryBlocker;
             INSTANCE.spNative = spNative;
             INSTANCE.kernel32 = kernel32;
 
-            ActiveRules activeRules = INSTANCE.definitionUpdater.loadInitialRulesSync();
-            if (DefinitionUpdater.VERSION_ERROR.equals(activeRules.version)) {
+            InitialLocalRulesResult localResult = INSTANCE.definitionUpdater.loadInitialLocalRules();
+            ActiveRules initialRules = localResult.rules();
+            if (initialRules == null || DefinitionUpdater.VERSION_ERROR.equals(initialRules.version)) {
                 throw new InitializeException(RuleEngine.class.getName(), "Could not set valid rules.");
             }
-            INSTANCE.versionNumber = MiscHelper.extractNumber(activeRules.version);
-            INSTANCE.osStructSize = activeRules.osStructSize;
-            INSTANCE.vbsZeroThreadProcesses = activeRules.vbsZeroThreadProcesses;
-            INSTANCE.registryRules = activeRules.registryRules;
-            INSTANCE.telemetryTasks = activeRules.telemetryTasks;
-            INSTANCE.criticalProcesses = activeRules.criticalProcesses;
-            INSTANCE.telemetryProcesses = activeRules.telemetryProcesses;
-            LOGGER.info("RuleEngine has loaded the rule definitions. Rule version: {}", INSTANCE.versionNumber);
+            INSTANCE.applyRulesInternal(initialRules);
+            LOGGER.info("RuleEngine has loaded initial local rule definitions. Rule version: {}",
+                    INSTANCE.versionNumber);
+
             if (!INSTANCE.initNativeEngine()) {
                 throw new InitializeException(RuleEngine.class.getName(), "initNativeEngine failed.");
             }
@@ -98,6 +108,16 @@ public class RuleEngine {
         } catch (Throwable e) {
             throw new InitializeException(RuleEngine.class.getName(), e);
         }
+    }
+
+    private void applyRulesInternal(ActiveRules rules) {
+        this.versionNumber = MiscHelper.extractNumber(rules.version);
+        this.osStructSize = rules.osStructSize;
+        this.vbsZeroThreadProcesses = rules.vbsZeroThreadProcesses;
+        this.registryRules = rules.registryRules;
+        this.telemetryTasks = rules.telemetryTasks;
+        this.criticalProcesses = rules.criticalProcesses;
+        this.telemetryProcesses = rules.telemetryProcesses;
     }
 
     private boolean initNativeEngine() {
@@ -236,17 +256,26 @@ public class RuleEngine {
     }
 
     public synchronized void updateActiveRules(ActiveRules newRules) {
-        if (newRules == null || DefinitionUpdater.VERSION_ERROR.equals(newRules.version)) {
+        if (!systemState.isAdmin() || newRules == null || DefinitionUpdater.VERSION_ERROR.equals(newRules.version)) {
             return;
         }
-        this.versionNumber = MiscHelper.extractNumber(newRules.version);
-        this.osStructSize = newRules.osStructSize;
-        this.vbsZeroThreadProcesses = newRules.vbsZeroThreadProcesses;
-        this.registryRules = newRules.registryRules;
-        this.telemetryTasks = newRules.telemetryTasks;
-        this.criticalProcesses = newRules.criticalProcesses;
-        this.telemetryProcesses = newRules.telemetryProcesses;
+        boolean wasTelemetryBlocked = false;
+        try {
+            wasTelemetryBlocked = telemetryBlocker.isTelemetryBlocked();
+            telemetryBlocker.blockTelemetry(false);
+        } catch (Throwable e) {
+            LOGGER.error("Failed to clean up previous telemetry rules before rule update.", e);
+        }
 
+        applyRulesInternal(newRules);
+
+        if (wasTelemetryBlocked) {
+            try {
+                telemetryBlocker.blockTelemetry(true);
+            } catch (Throwable e) {
+                LOGGER.error("Failed to re-apply telemetry rules after rule update.", e);
+            }
+        }
         LOGGER.info("RuleEngine hot-swapped to new definition version: {}", newRules.version);
     }
 

@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 
 import com.nandshift.silencercore.SilencerCore;
 import com.nandshift.silencercore.core.ConfigManager;
+import com.nandshift.silencercore.core.SystemState;
 import com.nandshift.silencercore.exceptions.WindowsSystemTrayException;
 import com.nandshift.silencercore.helper.MiscHelper;
 import com.nandshift.silencercore.nativeapi.win32.Kernel32;
@@ -71,6 +72,7 @@ public class WindowsSystemTray {
     private static final String KEY_SILENCERCORE_SUPPORT_URL = "silencercore.support.url";
     private static final long BACKGROUND_ICON_RETRY_MILLIS = 2000L;
 
+    private SystemState systemState;
     private Kernel32 kernel32;
     private User32 user32;
     private Shell32 shell32;
@@ -109,9 +111,11 @@ public class WindowsSystemTray {
         this.osShutdownCallback = callback;
     }
 
-    public void setUp(Kernel32 kernel32, User32 user32, Shell32 shell32,
+    public void setUp(SystemState systemState, Kernel32 kernel32, User32 user32, Shell32 shell32,
             Thread.UncaughtExceptionHandler handler) {
         LOGGER.info("Setting up Windows System Tray...");
+
+        this.systemState = systemState;
         this.kernel32 = kernel32;
         this.user32 = user32;
         this.shell32 = shell32;
@@ -127,8 +131,6 @@ public class WindowsSystemTray {
     public void start() {
         LOGGER.info("Starting tray thread...");
         trayThread.start();
-        LOGGER.info("Starting check for update service...");
-        checkForUpdateService.restart();
     }
 
     public void shutdown() throws Throwable {
@@ -214,7 +216,13 @@ public class WindowsSystemTray {
                 startBackgroundIconRetry();
             }
 
-            // 5. Allocate the MSG struct & enter Message Loop immediately
+            // 5. Start CheckForUpdateService
+            if (systemState.isAdmin()) {
+                LOGGER.info("Starting check for update service...");
+                checkForUpdateService.restart();
+            }
+
+            // 6. Allocate the MSG struct & enter Message Loop immediately
             MemorySegment msg = arena.allocate(Msg.STRUCT);
 
             LOGGER.info("Windows System Tray message loop is running.");
@@ -229,7 +237,7 @@ public class WindowsSystemTray {
             LOGGER.error(e.getMessage(), e);
             throw new RuntimeException(e);
         } finally {
-            // 6. Cleanup (Shell_NotifyIconW DELETE, DestroyWindow, UnregisterClass)
+            // 7. Cleanup (Shell_NotifyIconW DELETE, DestroyWindow, UnregisterClass)
             isRunning = false;
             shell32.removeIconSilently(nid);
             user32.destroyIconSilently(hIcon);
@@ -537,6 +545,9 @@ public class WindowsSystemTray {
         checkForUpdates = createItem(resourceBundle.getString("ctxmenu.checkforupdates"),
                 "fltral-arrow-clockwise-24",
                 null, this::checkForUpdatesEventHandle);
+        if (!systemState.isAdmin()) {
+            checkForUpdates.setDisable(true);
+        }
         help = createItem(resourceBundle.getString("ctxmenu.help"), "fltrmz-question-circle-24",
                 null, this::helpEventHandle);
         about = createItem(resourceBundle.getString("ctxmenu.about"), "fltfmz-person-board-24",

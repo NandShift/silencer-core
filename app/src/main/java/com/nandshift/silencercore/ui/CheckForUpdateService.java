@@ -9,8 +9,12 @@
 
 package com.nandshift.silencercore.ui;
 
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.ResourceBundle;
+import java.util.concurrent.CompletableFuture;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,11 +25,13 @@ import com.nandshift.silencercore.core.ConfigManager;
 import com.nandshift.silencercore.core.DefinitionUpdater;
 import com.nandshift.silencercore.core.LicenseService;
 import com.nandshift.silencercore.core.RuleEngine;
+import com.nandshift.silencercore.core.SystemState;
 import com.nandshift.silencercore.exceptions.DefinitionUpdaterException;
 import com.nandshift.silencercore.exceptions.InitializeException;
 import com.nandshift.silencercore.helper.MiscHelper;
 import com.nandshift.silencercore.models.ActiveRules;
 import com.nandshift.silencercore.models.json.LatestReleaseDto;
+import com.nandshift.silencercore.nativeapi.win32.User32;
 import com.nandshift.silencercore.nativeapi.win32.Win32Const.NotifyIconDataInfoFlags;
 import com.nandshift.silencercore.ui.models.CheckForUpdateResult;
 import com.nandshift.silencercore.ui.models.LatestRelease;
@@ -40,7 +46,10 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
     private static final Logger LOGGER = LoggerFactory.getLogger(CheckForUpdateService.class);
     private static final String KEY_RULE_UPDATE_SERVICE_DELAY_MIN = "rule.update.service.delay.min";
     private static final String KEY_RULE_UPDATE_SERVICE_PERIOD_MIN = "rule.update.service.period.min";
+    private static final String SHELL_TRAY_WND_CLASS = "Shell_TrayWnd";
+    private static final long SHELL_POLL_INTERVAL_MILLIS = 2000L;
 
+    private SystemState systemState;
     private LicenseService licenseService;
     private DefinitionUpdater definitionUpdater;
     private RuleEngine ruleEngine;
@@ -48,6 +57,7 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
     private AppVersionChecker appVersionChecker;
     private WindowManager windowManager;
     private WindowsSystemTray windowsSystemTray;
+    private User32 user32;
 
     private static final CheckForUpdateService INSTANCE = new CheckForUpdateService();
 
@@ -63,16 +73,18 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
         return INSTANCE;
     }
 
-    public static void initialize(LicenseService licenseService, DefinitionUpdater definitionUpdater,
-            RuleEngine ruleEngine, ConfigManager configManager, AppVersionChecker appVersionChecker)
+    public static void initialize(SystemState systemState, LicenseService licenseService, DefinitionUpdater definitionUpdater,
+            RuleEngine ruleEngine, ConfigManager configManager, AppVersionChecker appVersionChecker, User32 user32)
             throws InitializeException {
         try {
             LOGGER.info("Initializing CheckForUpdateService...");
+            INSTANCE.systemState = systemState;
             INSTANCE.licenseService = licenseService;
             INSTANCE.definitionUpdater = definitionUpdater;
             INSTANCE.ruleEngine = ruleEngine;
             INSTANCE.configManager = configManager;
             INSTANCE.appVersionChecker = appVersionChecker;
+            INSTANCE.user32 = user32;
             INSTANCE.windowManager = WindowManager.getInstance();
             INSTANCE.windowsSystemTray = WindowsSystemTray.getInstance();
             INSTANCE.setDelay(Duration.minutes(MiscHelper.getSafeIntProperty(KEY_RULE_UPDATE_SERVICE_DELAY_MIN, 5)));
@@ -81,6 +93,10 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
             INSTANCE.setOnSucceeded(INSTANCE::succeededEventHandle);
             INSTANCE.setOnFailed(INSTANCE::failedEventHandle);
             INSTANCE.setOnCancelled(INSTANCE::cancelledEventHandle);
+
+            if (definitionUpdater.isCacheMissingOrExpired()) {
+                INSTANCE.setDelay(Duration.seconds(15));
+            }
             LOGGER.info("CheckForUpdateService initialized.");
         } catch (Throwable e) {
             throw new InitializeException(CheckForUpdateService.class.getName(), e);
@@ -90,6 +106,9 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
     public void startImmediately() {
         if (!Platform.isFxApplicationThread()) {
             Platform.runLater(() -> startImmediately());
+            return;
+        }
+        if (!systemState.isAdmin()) {
             return;
         }
         if (isStartedImmediately)
@@ -113,12 +132,17 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
             @Override
             protected CheckForUpdateResult call() throws Exception {
                 LOGGER.debug("Background CheckForUpdateService is waking up...");
+                if (!systemState.isAdmin()) {
+                    return null;
+                }
+                final boolean forceRemoteCheck = isStartedImmediately;
+                waitForDesktopShellReady();
                 LatestReleaseDto latestRelease = appVersionChecker.fetchLatestRelease();
                 boolean isAppVersionCheckSucceeded = latestRelease != null;
                 boolean isUpdaterSucceeded = false;
                 ActiveRules rules = null;
                 try {
-                    rules = definitionUpdater.checkForUpdates();
+                    rules = definitionUpdater.checkForUpdates(forceRemoteCheck);
                     isUpdaterSucceeded = true;
                 } catch (DefinitionUpdaterException e) {
                     isUpdaterSucceeded = false;
@@ -128,17 +152,43 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
         };
     }
 
+    private boolean waitForDesktopShellReady() throws InterruptedException {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment trayClassName = arena.allocateFrom(SHELL_TRAY_WND_CLASS, StandardCharsets.UTF_16LE);
+            boolean loggedWait = false;
+            while (!Thread.currentThread().isInterrupted()) {
+                try {
+                    MemorySegment trayHwnd = user32.findWindowW(trayClassName, MemorySegment.NULL);
+                    if (trayHwnd != null && !MemorySegment.NULL.equals(trayHwnd)) {
+                        if (loggedWait) {
+                            LOGGER.info("Desktop shell (Shell_TrayWnd) detected.");
+                        }
+                        return true;
+                    }
+                } catch (Throwable t) {
+                    LOGGER.warn("findWindowW(Shell_TrayWnd) threw an exception;", t);
+                    return true;
+                }
+                if (!loggedWait) {
+                    LOGGER.info(
+                        "Waiting for Windows desktop shell (Shell_TrayWnd) before starting update check task...");
+                    loggedWait = true;
+                }
+                Thread.sleep(SHELL_POLL_INTERVAL_MILLIS);
+            }
+            return false;
+        }
+    }
+
     private void succeededEventHandle(WorkerStateEvent event) {
         LOGGER.debug("The task of CheckForUpdateService succeeded.");
-        boolean userAction = false;
-        if (isStartedImmediately) {
-            resetImmediateStart();
-            userAction = true;
+        if (!systemState.isAdmin()) {
+            return;
         }
+        final boolean userAction = isStartedImmediately;
         CheckForUpdateResult result = getValue();
         boolean isUpdateAvailable = appVersionChecker.isUpdateAvailable(result.latestReleaseDto());
-        Boolean successAVC = null;
-        Boolean successDU = null;
+        final Boolean successAVC;
 
         // AppVersionChecker
         if (result.isAppVersionCheckSucceeded() && isUpdateAvailable) {
@@ -154,19 +204,35 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
             windowManager.setAppUpdateAvailable(false, null);
             successAVC = false;
         }
+
         // DefinitionUpdater
         if (result.isUpdaterSucceeded() && result.rules() != null) {
-            LOGGER.info("Applying hot-swap rules to UI. Version: {}", result.rules().version);
-            ruleEngine.updateActiveRules(result.rules());
-            configManager.enforceActiveRulesAndSaveIfNecessary();
-            windowManager.refreshDashboard();
-            successDU = true;
+            LOGGER.info("Applying hot-swap rules in background. Version: {}", result.rules().version);
+            CompletableFuture.runAsync(() -> {
+                ruleEngine.updateActiveRules(result.rules());
+                configManager.enforceActiveRulesAndSaveIfNecessary();
+            }).thenRun(() -> Platform.runLater(() -> {
+                windowManager.refreshDashboard();
+                completeSucceededEventHandle(result, userAction, successAVC, true);
+            })).exceptionally(ex -> {
+                LOGGER.error("Failed to apply updated rules.", ex);
+                Platform.runLater(() -> {
+                    completeSucceededEventHandle(result, userAction, successAVC, false);
+                });
+                return null;
+            });
         } else if (result.isUpdaterSucceeded() && result.rules() == null) {
             LOGGER.info("Definitions are up to date.");
-            successDU = null;
+            completeSucceededEventHandle(result, userAction, successAVC, null);
         } else {
             LOGGER.warn("DefinitionUpdater failed.");
-            successDU = false;
+            completeSucceededEventHandle(result, userAction, successAVC, false);
+        }
+    }
+    private void completeSucceededEventHandle(CheckForUpdateResult result, boolean userAction,
+            Boolean successAVC, Boolean successDU) {
+        if (userAction) {
+            resetImmediateStart();
         }
 
         // Message
@@ -252,6 +318,9 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
 
     private void failedEventHandle(WorkerStateEvent event) {
         LOGGER.debug("The task of CheckForUpdateService failed.");
+        if (!systemState.isAdmin()) {
+            return;
+        }
         boolean userAction = false;
         if (isStartedImmediately) {
             resetImmediateStart();
@@ -272,6 +341,9 @@ public class CheckForUpdateService extends ScheduledService<CheckForUpdateResult
 
     private void cancelledEventHandle(WorkerStateEvent event) {
         LOGGER.debug("The task of CheckForUpdateService cancelled.");
+        if (!systemState.isAdmin()) {
+            return;
+        }
         if (isStartedImmediately && !isRestarting) {
             resetImmediateStart();
         }
