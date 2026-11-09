@@ -35,23 +35,19 @@ repositories {
 
 val mockitoAgent by configurations.creating
 dependencies {
-    // Auto generated - Start
+    implementation(libs.guava)
+    
     // Use JUnit Jupiter for testing.
     testImplementation(libs.junit.jupiter)
-
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-
-    // This dependency is used by the application.
-    implementation(libs.guava)
-    // Auto Generated - End
 
     // Additional Libraries
     // Logging
-    implementation("org.slf4j:slf4j-api:2.0.17")
-    implementation("ch.qos.logback:logback-classic:1.5.32")
+    implementation("org.slf4j:slf4j-api:2.0.20")
+    implementation("ch.qos.logback:logback-classic:1.6.6")
   
     // JavaFX
-    val jfxVer = "25.0.2"
+    val jfxVer = "25.0.3"
     implementation("org.openjfx:javafx-base:$jfxVer:win")
     implementation("org.openjfx:javafx-controls:$jfxVer:win")
     implementation("org.openjfx:javafx-graphics:$jfxVer:win")
