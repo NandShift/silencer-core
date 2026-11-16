@@ -10,7 +10,8 @@
 -->
 
 <configuration>
-    <property name="LOG_DIR" value="${LOCALAPPDATA}/NandShift/SilencerCoreTest/testlogs" />
+    <property resource="constant.properties" />
+    <property name="LOG_DIR" value="${LOCALAPPDATA}/${config.dir}/testlogs" />
 
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>

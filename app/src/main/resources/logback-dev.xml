@@ -10,7 +10,8 @@
 -->
 
 <configuration>
-    <property name="LOG_DIR" value="${LOCALAPPDATA}/NandShift/SilencerCore/devlogs" />
+    <property resource="constant.properties" />
+    <property name="LOG_DIR" value="${LOCALAPPDATA}/${config.dir}/devlogs" />
 
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
