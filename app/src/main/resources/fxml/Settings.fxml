@@ -20,7 +20,7 @@
            xmlns="http://javafx.com/javafx/25"
            xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.nandshift.silencercore.ui.SettingsController"
-           prefWidth="700" prefHeight="750"
+           prefWidth="800" prefHeight="750"
            minWidth="700" minHeight="450">
     
     <VBox fx:id="rootPane">

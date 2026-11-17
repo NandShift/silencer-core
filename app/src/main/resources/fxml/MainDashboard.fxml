@@ -35,7 +35,7 @@
            xmlns="http://javafx.com/javafx/25" 
            xmlns:fx="http://javafx.com/fxml/1" 
            fx:controller="com.nandshift.silencercore.ui.MainDashboardController"
-           prefWidth="900" prefHeight="650"
+           prefWidth="950" prefHeight="650"
            minWidth="750" minHeight="450">
     <VBox fx:id="rootPane">
         <HBox fx:id="titleBar" onMousePressed="#handleMousePressed" onMouseDragged="#handleMouseDragged" styleClass="title-bar">
