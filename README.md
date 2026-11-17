@@ -11,9 +11,9 @@
 
 </div>
 
-**Silencer Core** is a lightweight, low-level Windows resource optimization utility developed within the Java ecosystem. It minimizes background resource contention by utilizing native thread suspension to safely pause non-essential background processes and optionally enforce OS-level telemetry blocking policies.
+**Silencer Core** is a lightweight, low-level Windows resource optimization utility developed by **NandShift**. It minimizes background resource contention by utilizing native kernel thread suspension (`NtSuspendProcess` / `NtResumeProcess`) to safely pause non-essential background processes and enforce OS-level telemetry blocking policies.
 
-Instead of forcefully terminating target applications—which can lead to state corruption and data loss—Silencer Core pauses threads in memory, dropping their active CPU utilization to `0.0%` while preserving their exact operational state for when they return to the foreground.
+Instead of forcefully terminating target applications—which can lead to state corruption and unsaved data loss—Silencer Core freezes process threads in memory, dropping their active CPU utilization to `0.0%` while preserving their exact operational state for instant resumption.
 
 <p align="center">
   <img src="assets/dashboard.png" alt="NandShift Silencer Core Main Dashboard" width="600" />
@@ -21,61 +21,63 @@ Instead of forcefully terminating target applications—which can lead to state 
 
 ## 💻 System Requirements
 
-* **Operating System:** Windows 10 or Windows 11 (Build 10240+) (64-bit).
-* **Permissions:** Requires **System Administrator Privileges** (Run as Administrator) to successfully interface with the native OS kernel, alter local registry policies, and manipulate process memory.
-* **Environment:** An active desktop user session is required for the system tray interface.
+* **Operating System:** Windows 10 or Windows 11 (Build 10240 or newer, 64-bit / x64).
+* **Permissions:** Requires **System Administrator Privileges** (Run as Administrator) to enable `SeDebugPrivilege`, interface with the native Windows kernel, modify local registry policies, and manage Windows Scheduled Tasks.
+* **Environment:** An active, interactive desktop user session is required for the system tray and dashboard interface.
 
-## 🔆Installation
+## 🔆 Installation & Documentation
 
-The Windows Installer (.msi) is available on the [latest release page](https://github.com/NandShift/SilencerCore/releases/latest).
-See [Getting Started](https://silencerpro.dev/docs/getting-started) for more details.
+* **Download Installer (`.msi`):** Available on the [Official Silencer Core Download Page](https://silencerpro.dev/core) and the [GitHub Releases Page](https://github.com/NandShift/silencer-core/releases/latest).
+* **Documentation:** Read the [Getting Started Guide](https://silencerpro.dev/docs/core/getting-started) and [Frequently Asked Questions (FAQ)](https://silencerpro.dev/faq) for setup instructions and usage examples.
 
 ## ✨ Core Features
 
-* **Smart Process Suspension:** Safely pauses custom target applications when they migrate to the background to reclaim CPU and I/O cycles.
-* **Force Block OS Telemetry:** Enforces local Group Policy overrides within the Windows Registry to completely disable OS diagnostic reporting.
-* **Robust Safety Net:** Multi-layered defense engine that actively blocks the suspension of core Windows subsystems, critical UI wrappers, and security services.
+* **On-Demand & Batch Process Suspension:** Pause individual background processes or use **Silence Targets** and **Resume All** to batch-manage your custom Target List and reclaim CPU and I/O cycles.
+* **Force Block OS Telemetry:** Reversibly neutralizes Windows diagnostic reporting by enforcing local Group Policy `DWORD` overrides in the Windows Registry and disabling telemetry-related Windows Scheduled Tasks—without requiring a system reboot.
+* **Custom & Inherited Safe Lists:** Protect essential applications in your Safe List (`CUSTOM_SAFE`, `TELEMETRY_SAFE`) with automatic **Inherited Protection** (`INHERITED_SAFE`) for child processes spawned by a safe parent application.
+* **Encrypted Cloud Rule Synchronization:** Loads machine-bound encrypted local rules on startup with zero network blocking, periodically synchronizes build-specific OS safety definitions in the background, and hot-swaps rules at runtime.
+* **State Persistence & Safe Lifecycle Cleanup:** Tracks owned suspended processes and RAM baselines across restarts (`state.json`), enforces configurable exit/shutdown behaviors, and automatically resumes frozen processes during uninstallation or upgrades (`--uninstall-cleanup`).
+* **Multilingual Fluent UI:** Undecorated Windows 11 Fluent interface supporting English (`EN`), Japanese (`JA`), and Simplified Chinese (`ZH`).
 
 ## 🛠️ Tech Stack & Architecture
 
-Silencer Core is architected as a modular Java Platform Module System (JPMS) application that leverages the modern Foreign Function & Memory (FFM) API to interface directly with low-level Windows APIs without the historical performance overhead of JNI or JNA.
+Silencer Core is architected as a modular Java Platform Module System (JPMS) application (`com.nandshift.silencercore`) that leverages the Java 25 Foreign Function & Memory (FFM) API to interface directly with low-level Windows APIs without JNI or JNA overhead.
 
-* **Language Runtime:** Java 25 (with `--enable-native-access`)
-* **Build System:** Gradle (utilizing the `org.beryx.jlink` plugin for custom runtime generation)
-* **UI Architecture:** JavaFX paired with the [AtlantaFX](https://github.com/mkpaz/atlantafx) themes and [Ikonli](https://github.com/kordamp/ikonli) icon wrappers.
-* **Native Interop Layer:** Direct downcalls to `Kernel32`, `User32`, `Advapi32`, and `Shell32` schemas via FFM memory segment mapping.
-* **Custom Driver Extension:** Interfaces with a custom companion C component (`sp_native.dll`) compiled via the MSVC toolchain to manage direct process querying.
-* **Data Serialization:** Reflective JSON mapping powered by Moshi.
-* **Logging System:** SLF4J abstraction layered over rolling, size-capped Logback policies.
+* **Language Runtime:** Java 25 (`--enable-native-access=com.nandshift.silencercore,javafx.graphics`).
+* **Build & Packaging:** Gradle with `org.beryx.jlink` (`4.0.0`) for custom runtime image generation and `jpackage` + WiX Toolset for `.msi` installer packaging.
+* **UI Framework:** JavaFX (`25.0.3`) paired with [AtlantaFX](https://github.com/mkpaz/atlantafx) (`2.1.0`) themes, [Ikonli](https://github.com/kordamp/ikonli) (`12.4.0`, Fluent UI icon pack), and a hybrid native Win32 System Tray (`Shell_NotifyIconW` with `TaskbarCreated` explorer-restart recovery).
+* **Native Interop Layer (FFM):** Direct downcalls and memory layout struct mappings for `Ntdll`, `Kernel32`, `Advapi32`, `User32`, `Shell32`, `Gdi32`, and `Version`.
+* **Companion Native Library (`sp_native.dll`):** Custom C library (`sp_native.c`, `sp_task.c`) compiled with MSVC NMake (linking `ntdll`, `advapi32`, `ole32`, `oleaut32`, `taskschd`) for high-speed process enumeration (`NtQuerySystemInformation`), deep thread suspend-count verification (`NtQueryInformationThread`), `SeDebugPrivilege` elevation, and console-free COM `ITaskService` scheduled task management.
+* **Data Serialization & Logging:** JSON serialization powered by Moshi (`1.15.2`); logging via SLF4J (`2.0.20`) and size-capped rolling Logback (`1.6.6`) policies.
 
-## 🛡️ The Evaluation Hierarchy
+## 🛡️ The Evaluation Hierarchy (Safety Gates)
 
-To guarantee that the utility cannot induce system instability or a Blue Screen of Death (BSOD), the evaluation loop runs through a rigid sequence of validation gates before executing an `NtSuspendProcess` invocation:
+To ensure that Silencer Core cannot induce system instability or a Blue Screen of Death (BSOD), every process is evaluated through a strict sequence of validation gates before `NtSuspendProcess` is ever invoked:
 
-1. **OS Core Check:** References cloud-synchronized structural JSON definitions to isolate critical system components by build version.
-2. **Session 0 Separation:** Evaluates process execution contexts to protect systemic background hardware drivers and services.
-3. **Self-Protection:** Contains structural restrictions preventing the application from targeting its own process tree or parent handlers.
-4. **`IsProcessCritical` Gateway:** Invokes native kernel-level checks to verify the target's absolute system termination boundaries before manipulating threads.
+1. **OS Core & VBS Zero-Thread Isolation (`CRITICAL`):** Cross-references cloud-synchronized, OS-build-filtered structural definitions to lock critical Windows processes and Virtualization-Based Security (VBS) zero-thread processes (such as `Secure System`, `Registry`, and `Memory Compression`).
+2. **Session 0 & Service Child Isolation (`FIXED_SAFE`):** Protects `Session 0` system services and their `Session 1` helper children (such as audio and GPU tray utilities), while explicitly carving out known telemetry processes so they remain manageable.
+3. **Self & Launcher Protection (`FIXED_SAFE`):** Prevents the application from targeting its own PID or its parent launcher process.
+4. **User Safe List & Parent Inheritance (`CUSTOM_SAFE` / `INHERITED_SAFE`):** Blocks suspension of any executable in the user's Safe List as well as child processes spawned by a `CUSTOM_SAFE` parent.
+5. **`IsProcessCritical` Kernel Gateway & Amnesty Recovery:** Queries the Windows kernel via `IsProcessCritical` immediately prior to suspension, and automatically wakes any previously frozen process (`Amnesty`) if a dynamic rule update reclassifies it as `CRITICAL` or `FIXED_SAFE`.
 
 ## ⚠️ Known Behaviors & Edge Cases
-Because Silencer Core interacts directly with the Windows Kernel to freeze process threads, suspending certain third-party applications will result in expected Windows OS timeouts.
 
-* **File Explorer Delays:** If you choose to suspend cloud storage applications (like Google Drive, OneDrive, or iCloud) and then attempt to open Windows Explorer or the Recycle Bin, the folder will hang until the Windows OS times out the underlying COM request. This is a normal Windows behavior, as `explorer.exe` is waiting for the suspended cloud sync extensions to reply. To browse files instantly, simply resume your cloud storage processes.
-* **Keyboard & Mouse Stuttering:** Suspending peripheral input drivers or GPU tuning utilities (e.g., Razer Synapse, ASUS GPU Tweak, Logitech G Hub) may cause temporary but severe input stuttering. This occurs because these applications register Global Windows Hooks. When you suspend them, Windows must time-out and forcefully sever those hooks before returning smooth control to the OS.
+Because Silencer Core interacts directly with the Windows kernel to freeze process threads, suspending certain third-party applications will trigger expected Windows OS timeout behaviors:
+
+* **File Explorer Delays:** If you suspend cloud storage applications (such as Google Drive, OneDrive, or iCloud) and then open File Explorer or the Recycle Bin, **the window may hang until Windows times out the underlying shell/COM request.** This is normal Windows behavior because `explorer.exe` waits for registered cloud sync shell extensions to respond. To browse files immediately, resume your cloud storage processes.
+* **Keyboard & Mouse Stuttering:** Suspending peripheral input drivers, screen-recording overlays, or GPU tuning utilities (such as Razer Synapse, ASUS GPU Tweak, or Logitech G Hub) may cause temporary input lag or stuttering. These applications register Global Windows Hooks (`SetWindowsHookEx`), and suspending their threads forces Windows to wait for the low-level hook timeout before bypassing the frozen hook. Add such utilities to your **Safe List**.
 
 ## 📦 Compilation & Setup
 
-Detailed instructions regarding prerequisites, native compilation environment requirements via MSVC NMake, JPMS architectural switches, and distribution generation via `jpackage` are fully documented in the repository's [CONTEXT.md](CONTEXT.md) file.
+Detailed instructions covering prerequisites (JDK 25, MSVC Build Tools `nmake`, WiX Toolset), native compilation, JPMS module flags, unit testing (`JUnit 5`, `Mockito`, `AssertJ`, and `-Dcontroller=mock`), and `.msi` installer generation via `jpackage` are documented in [CONTEXT.md](CONTEXT.md).
 
 ## ⚠️ Disclaimer & Warranty
 
-Silencer Core interacts directly with native OS subsystems to manipulate process memory threads and alter local registry policies.
+Silencer Core interfaces directly with native Windows kernel subsystems to suspend process threads in memory, modify local registry policies, and toggle scheduled tasks.
 
-* **No Performance Guarantees:** Because the Windows OS kernel maintains absolute dominion over thread scheduling and process permissions, there is no explicit or implied guarantee that the utility can successfully suspend every background process under all runtime conditions.
-* **Use at Your Own Risk:** Suspending application threads can occasionally cause unexpected behavior, desynchronization, or timeouts in third-party software. The developers assume no liability for system instability, application crashes, or data loss resulting from the use of this software.
-
-Please refer to our official online End User License Agreement (EULA) for full legal parameters regarding use and distribution.
+* **No Performance Guarantees:** Because the Windows kernel retains absolute authority over thread scheduling and process protection levels (such as PPL/Protected Process Light), there is no explicit or implied guarantee that every background process can be suspended under all runtime conditions.
+* **Use at Your Own Risk:** Suspending application threads can cause unexpected behavior, desynchronization, or timeouts in third-party software. NandShift assumes no liability for system instability, application crashes, or data loss resulting from the use of this software.
 
 ## 📄 License
 
-Please refer to the [EULA.md](EULA.md) file located in the root of this repository for full proprietary licensing terms, usage conditions, and restrictions.
+Silencer Core is source-available for personal, non-commercial use and security auditing under a proprietary license. Please refer to [EULA.md](EULA.md) in the root of this repository or the [Official Online EULA](https://nandshift.com/legal/eula/silencer-core) for full licensing terms, usage conditions, and restrictions.
