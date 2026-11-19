@@ -95,6 +95,7 @@ public class SilencerCore extends Application {
     public static final String AUMID = "Com.NandShift.SilencerCore";
     public static final String INSTANCE_MUTEX_NAME = "Nandshift_SilencerCore_Instance_Mutex";
     public static final int WINDOWS10_BUILD_NUMBER = 10240;
+    private static final int UNINSTALL_CLEANUP_TIMEOUT_SEC = 15;
 
     private static MemorySegment hMutex;
     private static boolean instanceMutexLocked = false;
@@ -144,7 +145,7 @@ public class SilencerCore extends Application {
         try {
             registerShutdownHook();
             Platform.setImplicitExit(false);
-            initializeSingletons(true);
+            initializeSingletons(false);
             preloadFontIcon();
             systemController = SystemControllerLocator.getController();
             windowManager = WindowManager.getInstance();
@@ -255,7 +256,7 @@ public class SilencerCore extends Application {
         }
     }
 
-    private static void initializeSingletons(boolean inclUI) throws InitializeException {
+    private static void initializeSingletons(boolean headless) throws InitializeException {
         LOGGER.info("Initializing Singletons");
         ConfigManager.initializeForProxySettings();
         CustomHttpClient.initialize(ConfigManager.getInstanceForProxySettings());
@@ -275,10 +276,12 @@ public class SilencerCore extends Application {
                 Kernel32.getInstance(), Ntdll.getInstance(), SpNative.getInstance());
         WindowsSystemController.initialize(ProcessManager.getInstance(), TelemetryBlocker.getInstance(),
                 ProcessAssetFetcher.getInstance());
-        if (inclUI) {
+        if (!headless) {
             UiPrefsStore.initialize();
-            CheckForUpdateService.initialize(SystemState.getInstance(), LicenseService.getInstance(), DefinitionUpdater.getInstance(),
-                    RuleEngine.getInstance(), ConfigManager.getInstance(), AppVersionChecker.getInstance(), User32.getInstance());
+            CheckForUpdateService.initialize(SystemState.getInstance(), LicenseService.getInstance(),
+                    DefinitionUpdater.getInstance(),
+                    RuleEngine.getInstance(), ConfigManager.getInstance(), AppVersionChecker.getInstance(),
+                    User32.getInstance());
             DashboardRefreshService.initialize(ConfigManager.getInstance(), SystemControllerLocator.getController());
         }
         LOGGER.info("Singletons Initialized");
@@ -454,7 +457,7 @@ public class SilencerCore extends Application {
             CompletableFuture.runAsync(() -> {
                 try {
                     LOGGER.info("Initiating Silencer Core uninstallation cleanup...");
-                    initializeSingletons(false);
+                    initializeSingletons(true);
                     SystemController systemController = SystemControllerLocator.getController();
                     int numOfSilencedProcesses = systemController.getNumOfSilencedProcesses();
                     if (numOfSilencedProcesses > 0) {
@@ -477,9 +480,10 @@ public class SilencerCore extends Application {
                     LOGGER.error("Uninstallation Cleanup failed", e);
                     writeEmergencyLog("Silencer Core uninstallation cleanup failed", e);
                 }
-            }).get(5, TimeUnit.SECONDS);
+            }).get(UNINSTALL_CLEANUP_TIMEOUT_SEC, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
-            writeEmergencyLog("Cleanup timed out after 5 seconds. Forcing exit.", e);
+            writeEmergencyLog("Cleanup timed out after " + UNINSTALL_CLEANUP_TIMEOUT_SEC + " seconds. Forcing exit.",
+                    e);
         } catch (Exception e) {
             writeEmergencyLog("Cleanup thread interrupted: ", e);
         } finally {

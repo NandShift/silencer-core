@@ -19,7 +19,10 @@ param (
     [string]$AutoStart,
 
     [Parameter(Mandatory=$false)] 
-    [string]$Upgrading = ""
+    [string]$Upgrading = "",
+
+    [Parameter(Mandatory=$false)] 
+    [string]$UserLocalAppData = ""
 )
 
 $CleanInstallDir = $InstallDir.TrimEnd('.')
@@ -27,6 +30,8 @@ $ExePath = Join-Path $CleanInstallDir "SilencerCore.exe"
 
 $LogFile = Join-Path $env:TEMP "SilencerCore_Setup.log"
 Add-Content -Path $LogFile -Value "=== $(Get-Date) - Action: $Action ==="
+
+$CleanUserLocalAppData = $UserLocalAppData.TrimEnd('.').TrimEnd('\')
 
 switch ($Action) {
     "CreateTask" {
@@ -46,15 +51,6 @@ switch ($Action) {
         $TaskArgs = "/Delete /TN `"NandShift Silencer Core`" /F"
         Start-Process schtasks.exe -ArgumentList $TaskArgs -Wait -WindowStyle Hidden
     } 
-    "Uninstall" {
-        Add-Content -Path $LogFile -Value "Elevating script to bypass standard user permissions..."
-        # Re-launch THIS script as an Administrator using -Verb RunAs
-        $elevatedArgs = "-WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Action PerformUninstallCleanup -InstallDir `"$InstallDir`""
-        if (![string]::IsNullOrWhiteSpace($Upgrading)) {
-            $elevatedArgs += " -Upgrading `"$Upgrading`""
-        }
-        Start-Process powershell.exe -ArgumentList $elevatedArgs -Verb RunAs -Wait
-    }
     "PerformUninstallCleanup" {
         Add-Content -Path $LogFile -Value "Attempting to stop elevated SilencerCore process..."
         
@@ -68,6 +64,9 @@ switch ($Action) {
                 $arguments = "--uninstall-cleanup"
                 if (![string]::IsNullOrWhiteSpace($Upgrading)) {
                     $arguments += " --is-upgrade"
+                }
+                if (![string]::IsNullOrWhiteSpace($CleanUserLocalAppData)) {
+                    $env:LOCALAPPDATA = $CleanUserLocalAppData
                 }
                 # Execute the cleanup routine natively
                 Start-Process -FilePath $ExePath -ArgumentList $arguments -WorkingDirectory $CleanInstallDir -Wait
