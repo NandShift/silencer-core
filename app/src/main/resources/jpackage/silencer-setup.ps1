@@ -50,6 +50,18 @@ switch ($Action) {
     "DeleteTask" {
         $TaskArgs = "/Delete /TN `"NandShift Silencer Core`" /F"
         Start-Process schtasks.exe -ArgumentList $TaskArgs -Wait -WindowStyle Hidden
+    }
+    "Uninstall" {
+        Add-Content -Path $LogFile -Value "Elevating script to bypass standard user permissions..."
+        # Re-launch THIS script as an Administrator using -Verb RunAs
+        $elevatedArgs = "-WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Action PerformUninstallCleanup -InstallDir `"$InstallDir`""
+        if (![string]::IsNullOrWhiteSpace($Upgrading)) {
+            $elevatedArgs += " -Upgrading `"$Upgrading`""
+        }
+        if (![string]::IsNullOrWhiteSpace($CleanUserLocalAppData)) {
+            $elevatedArgs += " -UserLocalAppData `"$CleanUserLocalAppData`""
+        }
+        Start-Process powershell.exe -ArgumentList $elevatedArgs -Verb RunAs -Wait
     } 
     "PerformUninstallCleanup" {
         Add-Content -Path $LogFile -Value "Attempting to stop elevated SilencerCore process..."
@@ -65,8 +77,8 @@ switch ($Action) {
                 if (![string]::IsNullOrWhiteSpace($Upgrading)) {
                     $arguments += " --is-upgrade"
                 }
-                if (![string]::IsNullOrWhiteSpace($CleanUserLocalAppData)) {
-                    $env:LOCALAPPDATA = $CleanUserLocalAppData
+                if (![string]::IsNullOrWhiteSpace($UserLocalAppData)) {
+                    $env:LOCALAPPDATA = $UserLocalAppData
                 }
                 # Execute the cleanup routine natively
                 Start-Process -FilePath $ExePath -ArgumentList $arguments -WorkingDirectory $CleanInstallDir -Wait
