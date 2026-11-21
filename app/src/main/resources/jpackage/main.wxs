@@ -224,7 +224,7 @@
 
     <CustomAction Id="UninstallOrchestration" 
                   Directory="TARGETDIR" 
-                  ExeCommand="powershell.exe -WindowStyle -ExecutionPolicy Bypass -File &quot;[INSTALLDIR]\runtime\bin\silencer-setup.ps1&quot; -Action Uninstall -InstallDir &quot;[INSTALLDIR].&quot; -UserLocalAppData &quot;[LocalAppDataFolder].&quot; -Upgrading &quot;[UPGRADINGPRODUCTCODE]&quot;" 
+                  ExeCommand="powershell.exe -ExecutionPolicy Bypass -File &quot;[INSTALLDIR]\runtime\bin\silencer-setup.ps1&quot; -Action Uninstall -InstallDir &quot;[INSTALLDIR].&quot; -UserLocalAppData &quot;[LocalAppDataFolder].&quot; -Upgrading &quot;[UPGRADINGPRODUCTCODE]&quot;" 
                   Execute="deferred" 
                   Impersonate="no" 
                   Return="ignore" />
