@@ -219,7 +219,13 @@ public class WindowsSystemTray {
             // 5. Start CheckForUpdateService
             if (systemState.isAdmin()) {
                 LOGGER.info("Starting check for update service...");
-                checkForUpdateService.restart();
+                if (Platform.isFxApplicationThread()) {
+                    checkForUpdateService.restart();
+                } else {
+                    Platform.runLater(() -> {
+                        checkForUpdateService.restart();
+                    });
+                }
             }
 
             // 6. Allocate the MSG struct & enter Message Loop immediately
