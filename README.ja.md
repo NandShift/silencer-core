@@ -9,11 +9,16 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
+**タスクキルのもぐらたたきはもう終わり。重いバックグラウンドアプリを凍結し、Windows テレメトリをネイティブにブロックします。**
+
 </div>
 
-**Silencer Core** は、**NandShift** によって開発された軽量かつローレベルな Windows リソース最適化ユーティリティです。ネイティブカーネルのスレッドサスペンド技術（`NtSuspendProcess` / `NtResumeProcess`）を用いて不要なバックグラウンドプロセスを安全に一時停止（凍結）し、OS レベルのテレメトリブロックポリシーを適用することで、バックグラウンドでのリソース競合を最小限に抑えます。
+**Silencer Core** は、Java 25 FFM を基盤として構築された軽量な Windows ユーティリティです。ネイティブカーネルのスレッドサスペンド技術（`NtSuspendProcess` / `NtResumeProcess`）を用いて不要なバックグラウンドプロセスを一時停止（凍結）し、OS レベルのテレメトリブロックを適用します。
 
-状態の破損や未保存データの損失を引き起こす可能性のある「プロセスの強制終了」とは異なり、Silencer Core はメモリ上のスレッドを一時停止します。これにより、対象アプリケーションのアクティブな CPU 使用率を `0.0%` に抑えつつ、再開時には元の動作状態へ即座に復帰させることができます。
+状態の破損や未保存データの損失を引き起こし、すぐに OS によって再起動されてしまう「プロセスの強制終了」とは異なり、Silencer Core はメモリ上のスレッドを直接凍結します。対象アプリのアクティブな CPU 使用率を `0.0%` に抑えつつ、元の動作状態を正確に保持します。
+
+> **コンテキスト認識による自動静音化（オートゲームモード）が必要ですか？** 
+> 商用版の **[Silencer Pro](https://silencerpro.dev/purchase)** をチェックしてください。
 
 <p align="center">
   <img src="assets/dashboard_ja.png" alt="NandShift Silencer Core Main Dashboard" width="600" />

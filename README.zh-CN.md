@@ -9,11 +9,16 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
+**告别永无止境的进程查杀。原生冻结占用资源的后台应用，彻底拦截 Windows 遥测。**
+
 </div>
 
-**Silencer Core** 是由 **NandShift** 开发的一款轻量级、底层 Windows 资源优化工具。它利用原生内核线程挂起技术（`NtSuspendProcess` / `NtResumeProcess`）安全地暂停非必要的后台进程，并强制执行系统级遥测拦截策略，从而最大限度地减少后台资源争用。
+**Silencer Core** 是一款基于 Java 25 FFM 构建的轻量级 Windows 实用工具。它利用原生内核线程挂起技术（`NtSuspendProcess` / `NtResumeProcess`）安全暂停非必要的后台进程，并强制执行系统级遥测拦截。
 
-与强制终止目标应用程序（可能导致状态损坏和未保存数据丢失）不同，Silencer Core 将进程线程冻结在内存中，将其活动 CPU 利用率降至 `0.0%`，同时完整保留其运行状态，以便在恢复时瞬间无缝继续运行。
+强制终止应用程序会导致状态损坏、数据丢失，且操作系统通常会立即重启它们。与此不同，Silencer Core 将进程线程直接冻结在内存中，将其活动 CPU 利用率降至 `0.0%`，同时完整保留其确切的运行状态。
+
+> **需要全自动的上下文感知静音（自动游戏模式）？** 
+> 欢迎了解商业版 **[Silencer Pro](https://silencerpro.dev/purchase)**。
 
 <p align="center">
   <img src="assets/dashboard_zh-CN.png" alt="NandShift Silencer Core Main Dashboard" width="600" />

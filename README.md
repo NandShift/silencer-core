@@ -9,11 +9,15 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
+**Stop taskkill whack-a-mole. Freeze heavy background apps and block Windows telemetry natively.**
+
 </div>
 
-**Silencer Core** is a lightweight, low-level Windows resource optimization utility developed by **NandShift**. It minimizes background resource contention by utilizing native kernel thread suspension (`NtSuspendProcess` / `NtResumeProcess`) to safely pause non-essential background processes and enforce OS-level telemetry blocking policies.
+**Silencer Core** is a lightweight Windows utility built on Java 25 FFM that uses native kernel thread suspension (`NtSuspendProcess` / `NtResumeProcess`) to pause non-essential background processes and enforce OS-level telemetry blocking. 
 
-Instead of forcefully terminating target applications—which can lead to state corruption and unsaved data loss—Silencer Core freezes process threads in memory, dropping their active CPU utilization to `0.0%` while preserving their exact operational state for instant resumption.
+Instead of forcefully terminating applications—which corrupts state, causes data loss, and triggers immediate OS restarts—Silencer Core freezes threads directly in memory, dropping their active CPU utilization to `0.0%` while preserving their exact operational state.
+
+> **Need automated Context-Aware Silencing (Auto-Game Mode)?** Check out the commercial tier, **[Silencer Pro](https://silencerpro.dev/purchase)**.
 
 <p align="center">
   <img src="assets/dashboard.png" alt="NandShift Silencer Core Main Dashboard" width="600" />
