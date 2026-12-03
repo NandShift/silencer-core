@@ -33,6 +33,7 @@
 ## 🔆 安装与文档
 
 * **下载安装程序 (`.msi`)：** 可在 [Silencer Core 官方下载页面](https://silencerpro.dev/core) 或 [GitHub Releases 页面](https://github.com/NandShift/silencer-core/releases/latest) 获取。
+* **安全验证 (`v1.0.0` `.msi`)：** 可查看公开的 [VirusTotal 扫描报告](https://www.virustotal.com/gui/file/b0289fad55ba51e9c92bef457f9e43358a21cfd91e22a78cb94ab2c6cde9e19d)（SHA-256：`b0289fad55ba51e9c92bef457f9e43358a21cfd91e22a78cb94ab2c6cde9e19d`）。
 * **在线文档：** 请参阅 [入门指南 (Getting Started)](https://silencerpro.dev/docs/core/getting-started) 与 [常见问题解答 (FAQ)](https://silencerpro.dev/faq) 获取详细的安装说明与使用示例。
 
 ## ✨ 核心功能

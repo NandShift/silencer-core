@@ -32,6 +32,7 @@ Instead of forcefully terminating applications—which corrupts state, causes da
 ## 🔆 Installation & Documentation
 
 * **Download Installer (`.msi`):** Available on the [Official Silencer Core Download Page](https://silencerpro.dev/core) and the [GitHub Releases Page](https://github.com/NandShift/silencer-core/releases/latest).
+* **Security Verification (`v1.0.0` `.msi`):** Review the public [VirusTotal Scan Report](https://www.virustotal.com/gui/file/b0289fad55ba51e9c92bef457f9e43358a21cfd91e22a78cb94ab2c6cde9e19d) (SHA-256: `b0289fad55ba51e9c92bef457f9e43358a21cfd91e22a78cb94ab2c6cde9e19d`).
 * **Documentation:** Read the [Getting Started Guide](https://silencerpro.dev/docs/core/getting-started) and [Frequently Asked Questions (FAQ)](https://silencerpro.dev/faq) for setup instructions and usage examples.
 
 ## ✨ Core Features

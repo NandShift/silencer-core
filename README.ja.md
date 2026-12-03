@@ -33,6 +33,7 @@
 ## 🔆 インストールとドキュメント
 
 * **インストーラー (`.msi`) のダウンロード:** [Silencer Core 公式ダウンロードページ](https://silencerpro.dev/core) または [GitHub Releases ページ](https://github.com/NandShift/silencer-core/releases/latest) から入手できます。
+* **セキュリティ検証 (`v1.0.0` `.msi`):** 公開されている [VirusTotal スキャンレポート](https://www.virustotal.com/gui/file/b0289fad55ba51e9c92bef457f9e43358a21cfd91e22a78cb94ab2c6cde9e19d) を確認できます（SHA-256: `b0289fad55ba51e9c92bef457f9e43358a21cfd91e22a78cb94ab2c6cde9e19d`）。
 * **ドキュメント:** セットアップ手順や具体的な活用例については、[はじめに (Getting Started)](https://silencerpro.dev/docs/core/getting-started) および [よくある質問 (FAQ)](https://silencerpro.dev/faq) を参照してください。
 
 ## ✨ コア機能
